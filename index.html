@@ -81,6 +81,9 @@
   .lbl { font-size: 12px; color: var(--mut); }
   .vide { color: var(--mut); text-align: center; padding: 24px 0; }
   .chargement { color: var(--mut); text-align: center; padding: 80px 0; }
+  /* Ouverture : on cache les anciennes données le temps de récupérer les nouvelles (6 s max) */
+  body.attente main { visibility: hidden; }
+  body.attente #contenu::before { content: '↻ Récupération des dernières dépenses…'; display: block; height: 0; padding-top: 80px; text-align: center; color: var(--mut); overflow: visible; }
   .squelette > div { background: var(--card); border-radius: 24px; margin-bottom: 14px; padding: 16px; }
   .squelette i { display: block; border-radius: 10px; background: var(--card2); animation: lueur 1.2s ease-in-out infinite alternate; }
   @keyframes lueur { to { opacity: .45; } }
@@ -561,7 +564,7 @@
 </div>
 
 <script>
-const VERSION = '9.8';
+const VERSION = '10.1';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzP0PXh-9t9QfsseToTLVq4Nw1JDYRSItEWGmHU3IRk4haS4HcFX2LiVjPPwnIasrgp/exec';
 const LIEN_SHEET = 'https://docs.google.com/spreadsheets/d/1OZA6Ty-VqAaoQlvNu6wRHfCcJcsi0Ua_NQL7AfjapjE/edit';
 const LIEN_DASHBOARD = 'https://docs.google.com/spreadsheets/d/1AV9I-i_44aQIvbNRXQH6x5_1JnL_lysGTtqPDEt64uE/edit';
@@ -792,6 +795,8 @@ function appelUneFois(action, ...args) {
     .then(r => r.json())
     .then(j => {
       if (j.ok) return j.resultat;
+      // Script pas encore redéployé : il ne connaît pas getRapide → on revient à getTout
+      if (action === 'getRapide' && /Accès refusé/.test(j.message)) { actionCharger = 'getTout'; return appelUneFois('getTout'); }
       if (/Accès refusé/.test(j.message)) afficherConnexion('Code refusé, vérifie-le.');
       throw new Error(j.message.replace(/^❌\s*/, ''));
     });
@@ -799,19 +804,57 @@ function appelUneFois(action, ...args) {
 
 // Les réponses parties avant la dernière écriture sont ignorées (sinon l'ancien état revient un instant)
 let ecrituresEnCours = 0, derniereEcriture = 0, dernierChargement = 0;
+// getRapide : les données sans la synchro du Dashboard (5 s de moins), faite ensuite en arrière-plan
+let actionCharger = 'getRapide', derniereSynchroDash = 0, synchroDashEnCours = false;
+function synchroDashEnFond() {
+  if (MODE_DEMO || actionCharger !== 'getRapide' || synchroDashEnCours || Date.now() - derniereSynchroDash < 120000) return;
+  synchroDashEnCours = true;
+  appelUneFois('synchroDashboardSeule').then(r => {
+    derniereSynchroDash = Date.now();
+    etatDashboard = r.dashboard;
+    if (r.changeAppli) return charger(); // le Dashboard a ajouté ou retiré des lignes
+    sauverCache();
+    if (!feuilleOuverte()) render();
+  }).catch(() => { /* réessayé à la prochaine ouverture */ }).finally(() => { synchroDashEnCours = false; });
+}
+let minuteurAttente = null;
+function attendreFrais() {
+  if (!charge || feuilleOuverte()) return;
+  document.body.classList.add('attente');
+  clearTimeout(minuteurAttente);
+  // Google lent : on montre les dernières données connues, avec le rond qui tourne en haut
+  minuteurAttente = setTimeout(() => { if (finAttente()) montrerRond(); }, 6000);
+}
+function finAttente() {
+  clearTimeout(minuteurAttente);
+  const etait = document.body.classList.contains('attente');
+  document.body.classList.remove('attente');
+  return etait;
+}
+function montrerRond() {
+  if (tirerActif || !synchro) return;
+  tirerActif = true;
+  document.getElementById('tirer').classList.add('tourne');
+  setTimeout(finirTirer, 15000);
+}
 function charger() {
   if (!MODE_DEMO && !lireCode()) return afficherConnexion();
   const debut = Date.now();
   dernierChargement = debut;
-  return appel('getTout').then(t => {
+  synchro = true;
+  return appel(actionCharger).then(t => {
     // Tant que des saisies hors ligne attendent, le serveur ne les connaît pas encore : on garde l'état local
     if (ecrituresEnCours > 0 || debut < derniereEcriture || (fileAttente.length && charge)) {
+      finAttente();
       if (synchro) { synchro = false; if (!feuilleOuverte()) render(); }
       return finirTirer();
     }
     recevoir(t);
+    synchroDashEnFond();
   }).catch(err => {
+    finAttente();
     finirTirer();
+    if (!charge) chargerCache(); // hors ligne au démarrage : les dernières données connues
     if (synchro && charge) { synchro = false; if (!feuilleOuverte()) render(); }
     if (/Accès refusé/.test(err.message)) return; // l'écran du code est déjà affiché
     if (!charge) document.querySelector('main').innerHTML = `<div class="chargement">⚠️ ${esc(err.message)}<br><br><button class="puce" onclick="charger()">Réessayer</button></div>`;
@@ -926,7 +969,7 @@ function recevoir(t, depuisCache) {
   dettes = (t.dettes || []).map(d => ({ ...d, date: new Date(d.d) })).filter(d => !enAttenteSuppression[d.id] && !supprEnFile.has(d.id));
   if (t.dashboard !== undefined) etatDashboard = t.dashboard;
   if (depuisCache) majA = new Date(t.majA || Date.now());
-  else { majA = new Date(); synchro = false; sauverCache(); finirTirer(); }
+  else { majA = new Date(); synchro = false; sauverCache(); finirTirer(); finAttente(); }
   charge = true;
   if (!feuilleOuverte()) render();
 }
@@ -2703,11 +2746,16 @@ setInterval(() => {
   const maintenant = Date.now();
   const retour = maintenant - dernierTic > 6000;
   dernierTic = maintenant;
-  if (retour || maintenant - dernierChargement > 60000) rafraichirSiAncien();
+  if (retour || maintenant - dernierChargement > 30000) rafraichirSiAncien();
 }, 2000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') rafraichirSiAncien(); });
+// Retour sur l'appli après plus de 30 s : on attend les nouvelles données au lieu d'afficher les anciennes
+function retourAppli() {
+  if (charge && !rechercheActive && !ecrituresEnCours && !fileAttente.length && Date.now() - dernierChargement > 30000) attendreFrais();
+  rafraichirSiAncien();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') retourAppli(); });
 window.addEventListener('focus', rafraichirSiAncien);
-window.addEventListener('pageshow', rafraichirSiAncien);
+window.addEventListener('pageshow', retourAppli);
 
 /* ---------- Démo (?demo) : données fictives, rien n'est envoyé ---------- */
 const DEMO = (function () {
@@ -2752,6 +2800,7 @@ const DEMO = (function () {
   const nouvelId = () => 'd' + (n++);
   return {
     getTout: () => JSON.parse(JSON.stringify({ depenses: deps, categories: cats, recurrentes: recs, dettes: dets, dashboard: { ok: true } })),
+    getRapide: () => JSON.parse(JSON.stringify({ depenses: deps, categories: cats, recurrentes: recs, dettes: dets })),
     enregistrerDepense: x => {
       const extra = { t: x.etiquette || '', qui: x.qui || '', du: x.du || 0, remb: !!x.rembourse, compte: !!x.compte && new Date(x.date) > new Date() };
       if (x.recurrente) { const rc = recs.find(r => r.ligne === x.recurrente); if (rc) marquerAjoutee(rc, x.moisRecurrente || moisCourant); }
@@ -2818,7 +2867,7 @@ if ('serviceWorker' in navigator && !MODE_DEMO) {
 }
 if (navigator.storage && navigator.storage.persist && lireCode()) navigator.storage.persist().catch(() => {});
 if (!MODE_DEMO && !lireCode()) afficherConnexion();
-else { chargerCache(); viderSuppressions(); envoyerFile(); charger(); }
+else { chargerCache(); attendreFrais(); viderSuppressions(); envoyerFile(); charger(); }
 </script>
 </body>
 </html>
