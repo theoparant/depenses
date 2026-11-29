@@ -82,8 +82,6 @@
   .vide { color: var(--mut); text-align: center; padding: 24px 0; }
   .chargement { color: var(--mut); text-align: center; padding: 80px 0; }
   /* Ouverture : on cache les anciennes données le temps de récupérer les nouvelles (6 s max) */
-  body.attente main { visibility: hidden; }
-  body.attente #contenu::before { content: '↻ Récupération des dernières dépenses…'; display: block; height: 0; padding-top: 80px; text-align: center; color: var(--mut); overflow: visible; }
   .squelette > div { background: var(--card); border-radius: 24px; margin-bottom: 14px; padding: 16px; }
   .squelette i { display: block; border-radius: 10px; background: var(--card2); animation: lueur 1.2s ease-in-out infinite alternate; }
   @keyframes lueur { to { opacity: .45; } }
@@ -564,7 +562,7 @@
 </div>
 
 <script>
-const VERSION = '10.1';
+const VERSION = '10.2';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzP0PXh-9t9QfsseToTLVq4Nw1JDYRSItEWGmHU3IRk4haS4HcFX2LiVjPPwnIasrgp/exec';
 const LIEN_SHEET = 'https://docs.google.com/spreadsheets/d/1OZA6Ty-VqAaoQlvNu6wRHfCcJcsi0Ua_NQL7AfjapjE/edit';
 const LIEN_DASHBOARD = 'https://docs.google.com/spreadsheets/d/1AV9I-i_44aQIvbNRXQH6x5_1JnL_lysGTtqPDEt64uE/edit';
@@ -818,12 +816,11 @@ function synchroDashEnFond() {
   }).catch(() => { /* réessayé à la prochaine ouverture */ }).finally(() => { synchroDashEnCours = false; });
 }
 let minuteurAttente = null;
+// Ouverture instantanée : on affiche tout de suite les dernières données gardées sur le téléphone,
+// et la mise à jour se fait en arrière-plan avec juste le petit rond en haut (plus d'écran d'attente)
 function attendreFrais() {
   if (!charge || feuilleOuverte()) return;
-  document.body.classList.add('attente');
-  clearTimeout(minuteurAttente);
-  // Google lent : on montre les dernières données connues, avec le rond qui tourne en haut
-  minuteurAttente = setTimeout(() => { if (finAttente()) montrerRond(); }, 6000);
+  montrerRond();
 }
 function finAttente() {
   clearTimeout(minuteurAttente);
@@ -2748,7 +2745,7 @@ setInterval(() => {
   dernierTic = maintenant;
   if (retour || maintenant - dernierChargement > 30000) rafraichirSiAncien();
 }, 2000);
-// Retour sur l'appli après plus de 30 s : on attend les nouvelles données au lieu d'afficher les anciennes
+// Retour sur l'appli après plus de 30 s : on garde l'affichage et on met à jour en arrière-plan
 function retourAppli() {
   if (charge && !rechercheActive && !ecrituresEnCours && !fileAttente.length && Date.now() - dernierChargement > 30000) attendreFrais();
   rafraichirSiAncien();
