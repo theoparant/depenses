@@ -562,7 +562,7 @@
 </div>
 
 <script>
-const VERSION = '10.2';
+const VERSION = '10.3';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzP0PXh-9t9QfsseToTLVq4Nw1JDYRSItEWGmHU3IRk4haS4HcFX2LiVjPPwnIasrgp/exec';
 const LIEN_SHEET = 'https://docs.google.com/spreadsheets/d/1OZA6Ty-VqAaoQlvNu6wRHfCcJcsi0Ua_NQL7AfjapjE/edit';
 const LIEN_DASHBOARD = 'https://docs.google.com/spreadsheets/d/1AV9I-i_44aQIvbNRXQH6x5_1JnL_lysGTtqPDEt64uE/edit';
@@ -804,6 +804,13 @@ function appelUneFois(action, ...args) {
 let ecrituresEnCours = 0, derniereEcriture = 0, dernierChargement = 0;
 // getRapide : les données sans la synchro du Dashboard (5 s de moins), faite ensuite en arrière-plan
 let actionCharger = 'getRapide', derniereSynchroDash = 0, synchroDashEnCours = false;
+// 10.3 : date du classeur Google déjà affichée → le serveur répond « inchangé » en ~1 s au lieu de tout relire.
+// Oublié après 5 min (filet de sécurité : relecture complète de temps en temps).
+const CLE_TAMPON = 'depenses-tampon';
+function lireTampon() {
+  try { const t = JSON.parse(localStorage.getItem(CLE_TAMPON) || 'null'); return t && Date.now() - t.a < 300000 ? t.v : 0; } catch (e) { return 0; }
+}
+function ecrireTampon(v) { try { localStorage.setItem(CLE_TAMPON, JSON.stringify({ v: v || 0, a: Date.now() })); } catch (e) {} }
 function synchroDashEnFond() {
   if (MODE_DEMO || actionCharger !== 'getRapide' || synchroDashEnCours || Date.now() - derniereSynchroDash < 120000) return;
   synchroDashEnCours = true;
@@ -811,6 +818,8 @@ function synchroDashEnFond() {
     derniereSynchroDash = Date.now();
     etatDashboard = r.dashboard;
     if (r.changeAppli) return charger(); // le Dashboard a ajouté ou retiré des lignes
+    // Rien n'avait bougé avant la synchro : ses propres écritures ne doivent pas forcer une relecture complète
+    try { const t = JSON.parse(localStorage.getItem(CLE_TAMPON) || 'null'); if (t && r.tamponAvant && t.v === r.tamponAvant) ecrireTampon(r.tamponApres); } catch (e) {}
     sauverCache();
     if (!feuilleOuverte()) render();
   }).catch(() => { /* réessayé à la prochaine ouverture */ }).finally(() => { synchroDashEnCours = false; });
@@ -839,14 +848,23 @@ function charger() {
   const debut = Date.now();
   dernierChargement = debut;
   synchro = true;
-  return appel(actionCharger).then(t => {
+  const tampon = actionCharger === 'getRapide' && charge && !fileAttente.length ? lireTampon() : 0;
+  return appel(actionCharger, ...(tampon ? [tampon] : [])).then(t => {
     // Tant que des saisies hors ligne attendent, le serveur ne les connaît pas encore : on garde l'état local
     if (ecrituresEnCours > 0 || debut < derniereEcriture || (fileAttente.length && charge)) {
       finAttente();
       if (synchro) { synchro = false; if (!feuilleOuverte()) render(); }
       return finirTirer();
     }
+    if (t && t.inchange) {
+      // Rien de neuf dans le Sheet : on garde l'affichage
+      ecrireTampon(t.tampon);
+      majA = new Date(); finAttente(); finirTirer();
+      if (synchro) { synchro = false; if (!feuilleOuverte()) render(); }
+      return synchroDashEnFond();
+    }
     recevoir(t);
+    ecrireTampon(t.tampon);
     synchroDashEnFond();
   }).catch(err => {
     finAttente();
