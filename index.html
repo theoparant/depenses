@@ -512,6 +512,52 @@
   .points { display: flex; justify-content: center; gap: 6px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
   .points i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
 
+  /* Récurrentes : reste à payer + page de calendrier */
+  .abo-tete { text-align: center; padding: 10px 0 20px; }
+  .abo-tete b { display: block; font-size: 42px; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+  .abo-tete span { display: block; font-size: 14px; color: var(--mut); margin-top: 4px; }
+  .abo-page { position: relative; margin: 0 0 30px; }
+  .abo-page::before, .abo-page::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 24px; }
+  .abo-page::before { transform: translateY(8px) scaleX(.965); opacity: .6; }
+  .abo-page::after { transform: translateY(4px) scaleX(.985); }
+  .abo-feuille { position: relative; z-index: 1; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 26px 12px 14px;
+    box-shadow: var(--ombre); transform-origin: 50% 0; }
+  .abo-feuille::before { content: ''; position: absolute; top: 12px; left: 20px; right: 20px; height: 3px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--mut) 45%, transparent) 1.3px, transparent 1.6px) 0 0 / 8px 3px repeat-x; }
+  .abo-mois { display: flex; align-items: center; padding: 0 0 8px 10px; }
+  .abo-mois b { flex: 1; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+  .abo-mois b i { font-style: normal; font-weight: 400; color: var(--mut); }
+  .abo-mois button { width: 44px; height: 44px; border: 0; background: none; color: var(--mut); padding: 12px; border-radius: 50%; }
+  .abo-mois button:disabled { opacity: .25; }
+  .abo-mois button svg { display: block; width: 20px; height: 20px; }
+  .abo-grille { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .abo-grille .js { font-size: 12px; color: var(--mut); text-align: center; padding-bottom: 6px; }
+  .abo-grille .j { height: 54px; display: grid; place-items: center; border: 0; background: none; padding: 0; font-size: 15px; position: relative; }
+  .abo-grille .j.hors { color: var(--mut); opacity: .45; }
+  .abo-grille .j.auj > span { width: 36px; height: 36px; border-radius: 50%; background: var(--fab); color: var(--fab-txt); display: grid; place-items: center; font-weight: 600; }
+  .abo-tuile { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 700;
+    letter-spacing: -.02em; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 6px rgba(20, 15, 50, .16); }
+  .abo-tuile.emo { font-size: 20px; }
+  .abo-grille .abo-tuile { width: 38px; height: 38px; position: absolute; left: 50%; top: 4px; margin-left: -19px; }
+  .abo-grille .abo-tuile.dessous { transform: rotate(9deg) translate(3px, -2px); }
+  .abo-grille .paye .abo-tuile { filter: saturate(.55); opacity: .75; }
+  .abo-num { position: absolute; left: 50%; top: 32px; margin-left: 1px; min-width: 21px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--card);
+    color: var(--txt); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; white-space: nowrap; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(20, 15, 50, .16); }
+  .paye .abo-num { margin-left: -9px; }
+  .abo-num svg { width: 9px; height: 9px; margin-right: 2px; stroke-width: 3.4; color: var(--down); }
+  .retard .abo-num { background: #be123c; color: #fff; }
+  .abo-grille .j.auj .abo-num { background: var(--fab); color: var(--fab-txt); }
+  .abo-grille .j.choisi::before { content: ''; position: absolute; inset: 0 1px 1px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .abo-feuille.tourne-suiv { animation: abo-suiv .34s cubic-bezier(.2, .8, .3, 1) both; }
+  .abo-feuille.tourne-prec { animation: abo-prec .34s cubic-bezier(.2, .8, .3, 1) both; }
+  @keyframes abo-suiv { from { transform: translateY(8px) scale(.965); opacity: .4; } }
+  @keyframes abo-prec { from { transform: perspective(900px) rotateX(38deg) translateY(-14px); opacity: 0; } }
+  .abo-titre { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 8px; font-size: 16px; font-weight: 600; }
+  .abo-titre button { border: 0; background: none; color: var(--accent); font-size: 14px; font-weight: 600; padding: 6px 0; }
+  .ligne .sous.retard-txt { color: var(--up); }
+  @media (max-width: 350px) { .abo-grille .abo-tuile { width: 34px; height: 34px; margin-left: -17px; } }
+
   /* Fluidité : retour visuel au toucher */
   .clic, .puce, .tx, .carte-mois button, .segments-tete button, .onglets button, .grille button, .choix-grille button, .action-ligne, .rond, .btn, .ok-btn, .verre, .filtres button, .bandeau {
     transition: transform .12s ease, opacity .12s ease, background-color .2s; }
@@ -562,7 +608,7 @@
 </div>
 
 <script>
-const VERSION = '10.3';
+const VERSION = '10.4';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzP0PXh-9t9QfsseToTLVq4Nw1JDYRSItEWGmHU3IRk4haS4HcFX2LiVjPPwnIasrgp/exec';
 const LIEN_SHEET = 'https://docs.google.com/spreadsheets/d/1OZA6Ty-VqAaoQlvNu6wRHfCcJcsi0Ua_NQL7AfjapjE/edit';
 const LIEN_DASHBOARD = 'https://docs.google.com/spreadsheets/d/1AV9I-i_44aQIvbNRXQH6x5_1JnL_lysGTtqPDEt64uE/edit';
@@ -1100,11 +1146,11 @@ document.querySelector('main').addEventListener('animationend', e => { if (e.tar
 
 function changerOnglet(o, sous) {
   onglet = o; if (sous) sousOnglets[o] = sous;
-  catFiltre = null; jourFiltre = null; rechercheActive = false;
+  catFiltre = null; jourFiltre = null; rechercheActive = false; moisAbo = cleMois(new Date()); jourAbo = null;
   animerEntree = true;
   render(); document.getElementById('contenu').scrollTop = 0;
 }
-function changerSousOnglet(k) { sousOnglets[onglet] = k; animerEntree = true; render(); document.getElementById('contenu').scrollTop = 0; }
+function changerSousOnglet(k) { sousOnglets[onglet] = k; moisAbo = cleMois(new Date()); jourAbo = null; animerEntree = true; render(); document.getElementById('contenu').scrollTop = 0; }
 
 function boutonPlus() {
   if (onglet === 'dettes') return ouvrirDette(null);
@@ -1838,6 +1884,88 @@ function ajouterRecurrenteMaintenant(ligne, temps) {
       n: r.libelle, s: 'Récurrente', g: groupeCat(r.categorie), e: emojiCat(r.categorie), t: '', qui: '', du: 0, remb: false, compte: date > new Date() });
   }, `✅ ${r.libelle} ajouté · ${memeJour(date, new Date()) ? "aujourd'hui" : 'pour le ' + date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`);
 }
+/* Calendrier des prélèvements du mois : reste à payer, tuiles sur les jours, liste en dessous */
+let moisAbo = cleMois(new Date()), jourAbo = null, sensAbo = '';
+const COULEURS_ABO = ['#2563eb', '#be185d', '#0f766e', '#c2410c', '#7c3aed', '#15803d', '#334155', '#b91c1c', '#0369a1', '#92400e'];
+// Abonnements : initiales sur une couleur propre à chacun ; le reste (impôts, assurance…) : l'émoji de la catégorie
+function tuileAbo(nom, cat, classe) {
+  if (!['Abonnements', 'Forfait mobile'].includes(cat)) return `<span class="abo-tuile emo ${classe || ''}" style="background:color-mix(in srgb, ${couleurCategorie(cat)} 24%, var(--card))">${esc(emojiCat(cat))}</span>`;
+  const abos = recurrentes.filter(r => r.categorie === cat || r.categorie === 'Abonnements').map(r => sansAccents(r.libelle));
+  const cle = sansAccents(nom), i = abos.indexOf(cle);
+  const n = i >= 0 ? i : [...cle].reduce((t, c) => t + c.charCodeAt(0), 0);
+  return `<span class="abo-tuile ${classe || ''}" style="background:${COULEURS_ABO[n % COULEURS_ABO.length]}">${esc(majuscule(String(nom).trim().slice(0, 2)))}</span>`;
+}
+// Chaque prélèvement du mois k : { nom, cat, m, d, etat: 'paye' | 'venir' | 'retard', id (transaction) ou ligne (récurrente) }
+function prelevementsDuMois(k) {
+  const kAuj = cleMois(new Date()), d0 = dateDeCle(k), an = d0.getFullYear(), m0 = d0.getMonth();
+  const minuit = new Date(); minuit.setHours(0, 0, 0, 0);
+  const duMoisK = depenses.filter(r => cleMois(r.date) === k && !estRevenu(r)), vus = new Set(), liste = [];
+  const depuisTx = r => { vus.add(r.id); liste.push({ nom: r.n || r.c, cat: r.c, m: r.m, d: r.date, etat: estPrevue(r) ? 'venir' : 'paye', id: r.id }); };
+  recurrentes.filter(r => groupeCat(r.categorie) !== GROUPE_REVENUS && estDue(r, m0 + 1)).forEach(r => {
+    const tx = duMoisK.find(x => !vus.has(x.id) && x.n && sansAccents(x.n) === sansAccents(r.libelle));
+    if (tx) return depuisTx(tx);
+    const d = new Date(an, m0, Math.min(r.jour, dernierJour(an, m0))), el = { nom: r.libelle, cat: r.categorie, m: r.montant, d, ligne: r.ligne };
+    if (dejaAjoutee(r, k)) return liste.push({ ...el, etat: 'paye' });
+    if (r.actif && k >= kAuj) liste.push({ ...el, etat: d < minuit ? 'retard' : 'venir' });
+  });
+  duMoisK.filter(r => !vus.has(r.id) && (r.s === 'Récurrente' || estPrevue(r))).forEach(depuisTx);
+  return liste.sort((a, b) => a.d - b.d);
+}
+function quandAbo(x) {
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  const jour = x.d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  if (x.etat === 'paye') return 'Payé ' + jour;
+  if (x.etat === 'retard') return 'Pas encore noté, prévu ' + jour;
+  const n = Math.round((new Date(x.d).setHours(0, 0, 0, 0) - auj) / 864e5);
+  return n === 0 ? "Aujourd'hui" : n === 1 ? 'Demain' : n < 7 ? `Dans ${n} jours, ${jour}` : majuscule(jour);
+}
+function ligneAbo(x) {
+  const clic = x.id ? `ouvrirDepense(${attr(x.id)})` : x.etat === 'paye' ? `ouvrirRecurrente(${x.ligne})` : `ouvrirDepuisRecurrente(${x.ligne}, ${x.d.getTime()})`;
+  return `<div class="ligne clic" onclick="${clic}">${tuileAbo(x.nom, x.cat)}
+    <div class="info"><div class="nom">${esc(x.nom)}</div><div class="sous ${x.etat === 'retard' ? 'retard-txt' : ''}">${quandAbo(x)}</div></div>
+    <div class="mt" style="${x.etat === 'paye' ? 'color:var(--mut);' : ''}font-weight:600">${eur(x.m)}</div></div>`;
+}
+function vueCalendrierAbo() {
+  const liste = prelevementsDuMois(moisAbo), kAuj = cleMois(new Date()), d0 = dateDeCle(moisAbo), auj = new Date();
+  const total = l => l.reduce((t, x) => t + x.m, 0);
+  const reste = liste.filter(x => x.etat !== 'paye'), payes = liste.filter(x => x.etat === 'paye');
+  const passe = moisAbo < kAuj, nom = nomMois(moisAbo, { month: 'long' });
+  const debut = new Date(d0); debut.setDate(1 - (d0.getDay() + 6) % 7);
+  const nbCases = Math.ceil(((d0.getDay() + 6) % 7 + dernierJour(d0.getFullYear(), d0.getMonth())) / 7) * 7;
+  let cases = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(j => `<div class="js">${j}</div>`).join('');
+  for (let i = 0; i < nbCases; i++) {
+    const d = new Date(debut); d.setDate(d.getDate() + i);
+    const j = d.getDate(), cAuj = memeJour(d, auj) ? 'auj' : '';
+    if (cleMois(d) !== moisAbo) { cases += `<div class="j hors" aria-hidden="true">${j}</div>`; continue; }
+    const la = liste.filter(x => x.d.getDate() === j).sort((a, b) => b.m - a.m); // le plus gros devant
+    if (!la.length) { cases += `<div class="j ${cAuj}"><span>${j}</span></div>`; continue; }
+    const etat = la.some(x => x.etat === 'retard') ? 'retard' : la.every(x => x.etat === 'paye') ? 'paye' : 'venir';
+    cases += `<button class="j clic ${cAuj} ${etat} ${jourAbo === j ? 'choisi' : ''}" onclick="choisirJourAbo(${j})" aria-pressed="${jourAbo === j}"
+      aria-label="${esc(`${j} ${nom} : ${la.map(x => `${x.nom} ${eur(x.m)}`).join(', ')}, ${{ paye: 'payé', venir: 'à venir', retard: 'pas encore noté' }[etat]}`)}">
+      ${la[1] ? tuileAbo(la[1].nom, la[1].cat, 'dessous') : ''}${tuileAbo(la[0].nom, la[0].cat)}
+      <i class="abo-num" style="font-style:normal">${etat === 'paye' ? trait('<path d="M5 13l5 5 9-11"/>') : etat === 'retard' ? '! ' : ''}${j}</i></button>`;
+  }
+  const bloc = (titre, l, bouton) => l.length ? `<div class="abo-titre"><span>${titre}</span>${bouton || ''}</div><section class="card" style="padding:4px 16px">${l.map(ligneAbo).join('')}</section>` : '';
+  const choisis = jourAbo ? liste.filter(x => x.d.getDate() === jourAbo) : [];
+  const anim = sensAbo ? 'tourne-' + sensAbo : ''; sensAbo = '';
+  return `
+    <div class="abo-tete"><b>${eur(passe ? total(payes) : total(reste))}</b>
+      <span>${passe ? 'Payés en ' + nom : moisAbo === kAuj ? 'Reste à payer ce mois-ci' : 'À payer en ' + nom}</span></div>
+    <div class="abo-page"><div class="abo-feuille ${anim}">
+      <div class="abo-mois"><b>${majuscule(nom)} <i>${d0.getFullYear()}</i></b>
+        <button onclick="changerMoisAbo(-1)" ${moisAbo <= decaler(kAuj, -12) ? 'disabled' : ''} aria-label="Mois précédent">${trait('<path d="M15 5l-7 7 7 7"/>')}</button>
+        <button onclick="changerMoisAbo(1)" ${moisAbo >= moisMax() ? 'disabled' : ''} aria-label="Mois suivant">${trait('<path d="M9 5l7 7-7 7"/>')}</button></div>
+      <div class="abo-grille">${cases}</div></div></div>
+    ${choisis.length ? bloc(`${jourAbo === 1 ? '1er' : jourAbo} ${nom}`, choisis, '<button onclick="choisirJourAbo(null)">Tout voir</button>')
+      : bloc('Encore à payer', reste) + bloc('Déjà payé', payes)
+        + (liste.length ? '' : `<div class="vide">Aucun prélèvement en ${nom}.</div>`)}`;
+}
+function choisirJourAbo(j) { jourAbo = j === jourAbo ? null : j; haptique(); render(); }
+function changerMoisAbo(n) {
+  const k = decaler(moisAbo, n);
+  if (k > moisMax() || k < decaler(cleMois(new Date()), -12)) return;
+  moisAbo = k; jourAbo = null; sensAbo = n > 0 ? 'suiv' : 'prec'; haptique(); render();
+}
 function vueRecurrentes() {
   const estRev = r => groupeCat(r.categorie) === GROUPE_REVENUS;
   const parMois = rs => rs.filter(r => r.actif).reduce((t, r) => t + r.montant / (r.frequence || 1), 0);
@@ -1851,7 +1979,7 @@ function vueRecurrentes() {
     const d = prochaineDate(r), rev = estRev(r);
     return `<div class="ligne" style="${r.actif ? '' : 'opacity:.5'}">
       <div class="clic" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px" onclick="ouvrirRecurrente(${r.ligne})">
-        ${pastille(r.libelle, emojiCat(r.categorie), couleurCategorie(r.categorie), 'ico')}
+        ${tuileAbo(r.libelle, r.categorie)}
         <div class="info"><div class="nom" style="white-space:normal">${esc(r.libelle)}</div>
           ${r.description ? `<div class="sous" style="white-space:normal">${esc(r.description)}</div>` : ''}
           <div class="sous" style="white-space:normal">${esc(libellePeriode(r))}</div>
@@ -1861,7 +1989,8 @@ function vueRecurrentes() {
     </div>`;
   };
   const dep = parMois(deps), rev = parMois(revs);
-  return `
+  return `${vueCalendrierAbo()}
+    <div class="abo-titre" style="margin-top:26px"><span>Gérer mes récurrentes</span></div>
     <section class="card">
       <div class="bilan3">
         <div><b class="positif">${eur0(rev)}</b><span>Revenus / mois</span></div>
