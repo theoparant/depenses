@@ -538,6 +538,10 @@
   .abo-grille .j.auj > span { width: 36px; height: 36px; border-radius: 50%; background: var(--fab); color: var(--fab-txt); display: grid; place-items: center; font-weight: 600; }
   .abo-tuile { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 700;
     letter-spacing: -.02em; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 6px rgba(20, 15, 50, .16); }
+  .abo-tuile { position: relative; overflow: hidden; outline: 1px solid var(--line); outline-offset: -.5px; }
+  .abo-tuile img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 5px; background: #fff; object-fit: contain; opacity: 0; }
+  .abo-tuile img.ok { opacity: 1; }
+  .abo-tuile img.plein { padding: 0; object-fit: cover; }
   .abo-tuile.emo { font-size: 20px; }
   .abo-grille .abo-tuile { width: 38px; height: 38px; position: absolute; left: 50%; top: 4px; margin-left: -19px; }
   .abo-grille .abo-tuile.dessous { transform: rotate(9deg) translate(3px, -2px); }
@@ -608,7 +612,7 @@
 </div>
 
 <script>
-const VERSION = '10.4';
+const VERSION = '10.5';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzP0PXh-9t9QfsseToTLVq4Nw1JDYRSItEWGmHU3IRk4haS4HcFX2LiVjPPwnIasrgp/exec';
 const LIEN_SHEET = 'https://docs.google.com/spreadsheets/d/1OZA6Ty-VqAaoQlvNu6wRHfCcJcsi0Ua_NQL7AfjapjE/edit';
 const LIEN_DASHBOARD = 'https://docs.google.com/spreadsheets/d/1AV9I-i_44aQIvbNRXQH6x5_1JnL_lysGTtqPDEt64uE/edit';
@@ -675,6 +679,7 @@ const COMMERCES = [
   [/youtube|\byt\b/, 'YouTube', 'youtube.com'],
   [/netflix/, 'Netflix', 'netflix.com'],
   [/spotify/, 'Spotify', 'spotify.com'],
+  [/canal ?\+|\bcanal\b/, 'Canal+', 'canalplus.com'],
   [/disney/, 'Disney+', 'disneyplus.com'],
   [/amazon|\bprime\b/, 'Amazon', 'amazon.fr'],
   [/dashlane/, 'Dashlane', 'dashlane.com'],
@@ -1887,13 +1892,23 @@ function ajouterRecurrenteMaintenant(ligne, temps) {
 /* Calendrier des prélèvements du mois : reste à payer, tuiles sur les jours, liste en dessous */
 let moisAbo = cleMois(new Date()), jourAbo = null, sensAbo = '';
 const COULEURS_ABO = ['#2563eb', '#be185d', '#0f766e', '#c2410c', '#7c3aed', '#15803d', '#334155', '#b91c1c', '#0369a1', '#92400e'];
-// Abonnements : initiales sur une couleur propre à chacun ; le reste (impôts, assurance…) : l'émoji de la catégorie
+// Logo du service (icône officielle de son site) posé sur la tuile. Sans réseau ou sans vraie icône, il s'enlève et laisse voir les initiales
+const LOGOS_PLEINS = ['sosh.fr', 'claude.ai', 'canalplus.com']; // icônes déjà carrées et colorées : elles remplissent toute la tuile
+const logosAbsents = new Set();
+function logoAbo(nom) {
+  const c = commerce(nom);
+  if (!c || logosAbsents.has(c.domaine)) return '';
+  return `<img class="${LOGOS_PLEINS.includes(c.domaine) ? 'plein' : ''}" alt="" referrerpolicy="no-referrer" data-dom="${esc(c.domaine)}"
+    src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(c.domaine)}&sz=128" onload="if(this.naturalWidth<32)sansLogo(this);else this.classList.add('ok')" onerror="sansLogo(this)">`;
+}
+function sansLogo(img) { if (navigator.onLine) logosAbsents.add(img.dataset.dom); img.remove(); }
+// Abonnements : logo, sinon initiales sur une couleur propre à chacun ; le reste (impôts, assurance…) : l'émoji de la catégorie
 function tuileAbo(nom, cat, classe) {
   if (!['Abonnements', 'Forfait mobile'].includes(cat)) return `<span class="abo-tuile emo ${classe || ''}" style="background:color-mix(in srgb, ${couleurCategorie(cat)} 24%, var(--card))">${esc(emojiCat(cat))}</span>`;
   const abos = recurrentes.filter(r => r.categorie === cat || r.categorie === 'Abonnements').map(r => sansAccents(r.libelle));
   const cle = sansAccents(nom), i = abos.indexOf(cle);
   const n = i >= 0 ? i : [...cle].reduce((t, c) => t + c.charCodeAt(0), 0);
-  return `<span class="abo-tuile ${classe || ''}" style="background:${COULEURS_ABO[n % COULEURS_ABO.length]}">${esc(majuscule(String(nom).trim().slice(0, 2)))}</span>`;
+  return `<span class="abo-tuile ${classe || ''}" style="background:${COULEURS_ABO[n % COULEURS_ABO.length]}">${esc(majuscule(String(nom).trim().slice(0, 2)))}${logoAbo(nom)}</span>`;
 }
 // Chaque prélèvement du mois k : { nom, cat, m, d, etat: 'paye' | 'venir' | 'retard', id (transaction) ou ligne (récurrente) }
 function prelevementsDuMois(k) {
