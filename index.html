@@ -542,6 +542,7 @@
   .patri .curseur::after { content: ''; position: absolute; left: -5px; bottom: calc(var(--y) - 5px); width: 11px; height: 11px; border-radius: 50%; background: var(--txt); border: 2px solid var(--bg); box-sizing: border-box; }
   .patri-axe { display: flex; justify-content: space-between; font-size: 13px; color: var(--mut); padding: 6px 0 12px 42px; }
   .patri-per { display: flex; gap: 2px; margin-bottom: 18px; } .patri-per button { flex: 1; min-width: 0; height: 38px; border: 0; border-radius: 8px; background: none; color: var(--mut); font-size: 14px; padding: 0; }
+  .rep .mt { min-width: 84px; text-align: right; } .rep-b { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; overflow: hidden; } .rep-b i { display: block; height: 100%; border-radius: 3px; background: var(--fab); }
   .patri-per button.sel { background: var(--fab); color: var(--fab-txt); }
   .patri-var { display: flex; align-items: baseline; gap: 8px; } .patri-var span { color: var(--mut); }
   .heros + .patri { margin-top: 18px; }
@@ -708,7 +709,7 @@
 </div>
 
 <script>
-const VERSION = '11.1';
+const VERSION = '11.2';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzP0PXh-9t9QfsseToTLVq4Nw1JDYRSItEWGmHU3IRk4haS4HcFX2LiVjPPwnIasrgp/exec';
 const LIEN_SHEET = 'https://docs.google.com/spreadsheets/d/1OZA6Ty-VqAaoQlvNu6wRHfCcJcsi0Ua_NQL7AfjapjE/edit';
 const LIEN_DASHBOARD = 'https://docs.google.com/spreadsheets/d/1AV9I-i_44aQIvbNRXQH6x5_1JnL_lysGTtqPDEt64uE/edit';
@@ -1507,7 +1508,7 @@ function vuePatrimoine() {
   const grad = []; for (let v = bas; v <= haut + 1; v += pas) grad.push(v);
   const k = v => v >= 1000 || v === 0 ? (v / 1000).toLocaleString('fr-FR') + ' k' : v;
   const lib = t => new Date(t).toLocaleDateString('fr-FR', tout || periodePatri === '1A' ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }).replace('.', '');
-  const signe = ecart < -0.5 ? '−' : '+', l = (patrimoine.lignes || []).slice().sort((a, b) => b.v - a.v), reste = fin.v - l.reduce((t, r) => t + r.v, 0);
+  const signe = ecart < -0.5 ? '−' : '+', l = (patrimoine.lignes || []).slice().sort((a, b) => b.v - a.v), rep = (patrimoine.repart || []).slice().sort((a, b) => b.v - a.v), totalRep = rep.reduce((t, r) => t + r.v, 0) || 1, reste = rep.length ? 0 : fin.v - l.reduce((t, r) => t + r.v, 0);
   return `<div class="heros"><div class="solde"><span id="patri-date">${dateCourte(new Date(fin.t))}</span><b id="patri-val" data-v="${fin.v}">${signe0(fin.v)}</b></div>
       <div class="patri-var"><b>${signe}${eur0(Math.abs(ecart))}</b><span>${signe}${Math.abs(pct).toFixed(1).replace('.', ',')} % ${tout ? 'depuis ' + nomMois(cleMois(new Date(p[0].t))) : periodePatri === 'YTD' ? 'depuis janvier' : 'sur la période'}</span></div></div>
     <div class="patri" id="courbe" data-p="${attr(p.map(q => [q.t, Math.round(q.v)]))}" data-bas="${bas}" data-haut="${haut}">
@@ -1516,24 +1517,24 @@ function vuePatrimoine() {
       <i class="curseur" hidden></i></div>
     <div class="patri-axe"><span>${lib(p[0].t)}</span><span>${lib((p[0].t + fin.t) / 2)}</span><span>${lib(fin.t)}</span></div>
     <div class="patri-per">${PERIODES_PATRI.map(([n]) => `<button class="${n === periodePatri ? 'sel' : ''}" onclick="periodePatri='${n}';haptique();render()">${n}</button>`).join('')}</div>
+    ${rep.length ? `<section class="card"><h2>Répartition</h2>${rep.map(r => `
+      <div class="ligne rep"><div class="info"><div class="nom">${esc(r.n)}</div><div class="rep-b"><i style="width:${Math.max(r.v / totalRep * 100, 1).toFixed(1)}%"></i></div></div>
+        <div class="mt">${eur0(r.v)}<small>${r.v / totalRep < .01 ? 'moins de 1' : Math.round(r.v / totalRep * 100)} %</small></div></div>`).join('')}</section>` : ''}
     ${l.length ? `<section class="card"><h2>Mes placements</h2>${l.map(r => `
       <div class="ligne"><div class="info"><div class="nom">${esc(r.n)}</div><div class="sous">${esc(r.code)}</div></div>
         <div class="mt">${eur0(r.v)}<small>${r.g < 0 ? '−' : '+'}${eur0(Math.abs(r.g))} · ${r.p.toLocaleString('fr-FR')} %</small></div></div>`).join('')}
       ${reste > 1 ? `<div class="ligne"><div class="info"><div class="nom">Le reste</div><div class="sous">Livrets, comptes et autres</div></div><div class="mt">${eur0(reste)}</div></div>` : ''}</section>` : ''}
-    <button class="btn" onclick="ouvrirFeuille({ type: 'patri' })">Noter le montant du jour</button>`;
+    ${patrimoine.erreur ? `<div class="aide">⚠️ Finary n'a pas répondu : ${esc(patrimoine.erreur)}. Ce sont les derniers chiffres connus.</div>` : ''}
+    <button class="btn" onclick="actualiserPatri(this)">Actualiser depuis Finary</button>
+    ${patrimoine.maj ? `<div class="aide" style="text-align:center">Finary lu ${majPatri(patrimoine.maj)}, puis chaque matin</div>` : ''}`;
 }
-function feuillePatri() {
-  return `${tete('Patrimoine du jour')}<div class="aide" style="margin:0 0 10px">Le total affiché dans Finary, si la mise à jour du dimanche n'est pas passée.</div>
-    <div class="gros-montant"><input id="champ-patri" oninput="ajusterLargeurMontant()" data-champ="montant" inputmode="decimal" placeholder="0"><span>€</span></div>
-    <button class="btn principal" onclick="validerPatri()">Enregistrer</button>`;
-}
-function validerPatri() {
-  const v = lireMontant(document.getElementById('champ-patri').value);
-  if (!v) return toast('⚠️ Écris un montant');
-  const j = versTexteDate(new Date()).slice(0, 10);
-  if (!patrimoine) patrimoine = { courbe: [], lignes: [] };
-  ecrire('noterPatrimoine', [v], () => { patrimoine.courbe = patrimoine.courbe.filter(q => q[0] !== j).concat([[j, Math.round(v)]]); }, '✅ Patrimoine noté');
-  fermerFeuille();
+const majPatri = t => { const d = new Date(t), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
+  return (versTexteDate(d).slice(0, 10) === versTexteDate(new Date()).slice(0, 10) ? 'aujourd\'hui' : 'le ' + dateCourte(d)) + ' à ' + h; };
+function actualiserPatri(b) {
+  b.disabled = true; b.textContent = 'Lecture de Finary…';
+  appel('majPatrimoine').then(r => { if (r) patrimoine = r; sauverCache(); toast('✅ Patrimoine à jour'); })
+    .catch(e => toast('⚠️ ' + (e.message || 'Finary ne répond pas')))
+    .finally(() => { if (!feuilleOuverte()) render(); });
 }
 // Doigt posé ou glissé sur la courbe : le grand chiffre et la date suivent
 (function () {
@@ -2492,7 +2493,7 @@ function fermerFeuille() {
 function dessinerFeuille() {
   const f = feuilleEtat;
   const vues = { depense: feuilleDepense, recurrente: feuilleRecurrente, categorie: feuilleCategorie, groupe: feuilleGroupe,
-    dette: feuilleDette, confirmer: feuilleConfirmer, verifier: feuilleVerifier, rembourse: feuilleRembourse, patri: feuillePatri, choixCat: feuilleChoixCat, retro: feuilleRetro, detailBilan: feuilleDetailBilan };
+    dette: feuilleDette, confirmer: feuilleConfirmer, verifier: feuilleVerifier, rembourse: feuilleRembourse, choixCat: feuilleChoixCat, retro: feuilleRetro, detailBilan: feuilleDetailBilan };
   const el = document.getElementById('feuille');
   el.classList.toggle('pleine', f.type === 'choixCat' || f.type === 'depense' || f.type === 'retro' || f.type === 'verifier' || f.type === 'rembourse');
   el.classList.toggle('pop', f.type === 'detailBilan');
@@ -3127,11 +3128,11 @@ const DEMO = (function () {
   ].map((l, i) => ({ ligne: i + 2, libelle: l[0], montant: l[1], categorie: l[2], jour: l[3], actif: l[4], dernierAjout: l[5], frequence: l[6], moisDepart: l[7] }));
   const nouvelId = () => 'd' + (n++);
   // Chiffres inventés
-  const patri = { courbe: Array.from({ length: 120 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - (119 - i) * 4); return [versTexteDate(d).slice(0, 10), Math.round(5000 + i * 60 + Math.sin(i / 6) * 500)]; }),
+  const patri = { maj: new Date().toISOString(), repart: [{ n: 'Actions & fonds', v: 7200 }, { n: 'Livrets', v: 3600 }, { n: 'Crypto', v: 900 }, { n: 'Compte courant', v: 80 }], courbe: Array.from({ length: 120 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - (119 - i) * 4); return [versTexteDate(d).slice(0, 10), Math.round(5000 + i * 60 + Math.sin(i / 6) * 500)]; }),
     lignes: [{ n: 'ETF Monde', code: 'DEMO1', v: 4200, g: 310, p: 7.97 }, { n: 'ETF Europe', code: 'DEMO2', v: 1500, g: -40, p: -2.6 }] };
   return {
     getTout: () => JSON.parse(JSON.stringify({ depenses: deps, categories: cats, recurrentes: recs, dettes: dets, dashboard: { ok: true }, patrimoine: patri })),
-    noterPatrimoine: v => { const j = versTexteDate(new Date()).slice(0, 10); patri.courbe = patri.courbe.filter(q => q[0] !== j).concat([[j, v]]); return true; },
+    majPatrimoine: () => JSON.parse(JSON.stringify(patri)),
     getRapide: () => JSON.parse(JSON.stringify({ depenses: deps, categories: cats, recurrentes: recs, dettes: dets, patrimoine: patri })),
     enregistrerDepense: x => {
       const extra = { t: x.etiquette || '', qui: x.qui || '', du: x.du || 0, remb: !!x.rembourse, compte: !!x.compte && new Date(x.date) > new Date() };
