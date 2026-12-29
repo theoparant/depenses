@@ -612,7 +612,7 @@
 </div>
 
 <script>
-const VERSION = '10.5';
+const VERSION = '10.6';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzP0PXh-9t9QfsseToTLVq4Nw1JDYRSItEWGmHU3IRk4haS4HcFX2LiVjPPwnIasrgp/exec';
 const LIEN_SHEET = 'https://docs.google.com/spreadsheets/d/1OZA6Ty-VqAaoQlvNu6wRHfCcJcsi0Ua_NQL7AfjapjE/edit';
 const LIEN_DASHBOARD = 'https://docs.google.com/spreadsheets/d/1AV9I-i_44aQIvbNRXQH6x5_1JnL_lysGTtqPDEt64uE/edit';
@@ -856,10 +856,11 @@ let ecrituresEnCours = 0, derniereEcriture = 0, dernierChargement = 0;
 // getRapide : les données sans la synchro du Dashboard (5 s de moins), faite ensuite en arrière-plan
 let actionCharger = 'getRapide', derniereSynchroDash = 0, synchroDashEnCours = false;
 // 10.3 : date du classeur Google déjà affichée → le serveur répond « inchangé » en ~1 s au lieu de tout relire.
-// Oublié après 5 min (filet de sécurité : relecture complète de temps en temps).
+// 10.6 : valable toute la journée (avant : 5 min, d'où une relecture complète à presque chaque ouverture).
+// Relecture complète une fois par jour, et à chaque actualisation demandée à la main.
 const CLE_TAMPON = 'depenses-tampon';
 function lireTampon() {
-  try { const t = JSON.parse(localStorage.getItem(CLE_TAMPON) || 'null'); return t && Date.now() - t.a < 300000 ? t.v : 0; } catch (e) { return 0; }
+  try { const t = JSON.parse(localStorage.getItem(CLE_TAMPON) || 'null'); return t && new Date(t.a).toDateString() === new Date().toDateString() ? t.v : 0; } catch (e) { return 0; }
 }
 function ecrireTampon(v) { try { localStorage.setItem(CLE_TAMPON, JSON.stringify({ v: v || 0, a: Date.now() })); } catch (e) {} }
 function synchroDashEnFond() {
@@ -877,22 +878,12 @@ function synchroDashEnFond() {
 }
 let minuteurAttente = null;
 // Ouverture instantanée : on affiche tout de suite les dernières données gardées sur le téléphone,
-// et la mise à jour se fait en arrière-plan avec juste le petit rond en haut (plus d'écran d'attente)
-function attendreFrais() {
-  if (!charge || feuilleOuverte()) return;
-  montrerRond();
-}
+// et la mise à jour se fait en arrière-plan, sans rien montrer (10.6 : le rond ne tourne plus que si on tire vers le bas)
 function finAttente() {
   clearTimeout(minuteurAttente);
   const etait = document.body.classList.contains('attente');
   document.body.classList.remove('attente');
   return etait;
-}
-function montrerRond() {
-  if (tirerActif || !synchro) return;
-  tirerActif = true;
-  document.getElementById('tirer').classList.add('tourne');
-  setTimeout(finirTirer, 15000);
 }
 function charger() {
   if (!MODE_DEMO && !lireCode()) return afficherConnexion();
@@ -2837,7 +2828,7 @@ function changerMois(n) {
   }
 }
 function allerMois(k) { if (k > moisMax()) return; moisSel = k; catFiltre = null; jourFiltre = null; animerEntree = true; render(); }
-function rafraichir() { synchro = true; render(); envoyerFile(); charger(); }
+function rafraichir() { ecrireTampon(0); synchro = true; render(); envoyerFile(); charger(); }
 
 // Le bouton + s'efface pendant qu'on descend (il ne cache plus les montants) et revient dès qu'on remonte
 (function () {
@@ -2907,9 +2898,8 @@ setInterval(() => {
   dernierTic = maintenant;
   if (retour || maintenant - dernierChargement > 30000) rafraichirSiAncien();
 }, 2000);
-// Retour sur l'appli après plus de 30 s : on garde l'affichage et on met à jour en arrière-plan
+// Retour sur l'appli : on garde l'affichage et on met à jour en arrière-plan
 function retourAppli() {
-  if (charge && !rechercheActive && !ecrituresEnCours && !fileAttente.length && Date.now() - dernierChargement > 30000) attendreFrais();
   rafraichirSiAncien();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') retourAppli(); });
@@ -3026,7 +3016,7 @@ if ('serviceWorker' in navigator && !MODE_DEMO) {
 }
 if (navigator.storage && navigator.storage.persist && lireCode()) navigator.storage.persist().catch(() => {});
 if (!MODE_DEMO && !lireCode()) afficherConnexion();
-else { chargerCache(); attendreFrais(); viderSuppressions(); envoyerFile(); charger(); }
+else { chargerCache(); viderSuppressions(); envoyerFile(); charger(); }
 </script>
 </body>
 </html>

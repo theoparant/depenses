@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>myBuddy</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 14px; font: 17px -apple-system, system-ui, sans-serif; background: #f3f2f8; color: #17161f; }
+  img { width: 84px; height: 84px; border-radius: 20px; margin-bottom: 10px; }
+  a { display: block; box-sizing: border-box; width: 260px; padding: 15px; border-radius: 16px; text-align: center; text-decoration: none; font-weight: 600; }
+  .appli { background: #5a48e8; color: #fff; }
+  .ici { color: inherit; opacity: .75; font-weight: 500; }
+  @media (prefers-color-scheme: dark) { body { background: #111018; color: #f3f2f8; } }
+</style>
+</head>
+<body>
+<!-- Page relais du widget : un widget ne sait ouvrir que des liens https, webapp:// lance l'appli de l'écran d'accueil -->
+<img src="icon-192.png" alt="">
+<a class="appli" href="webapp://theoparant.github.io/depenses/">Ouvrir myBuddy</a>
+<a class="ici" href="./">Continuer dans Safari</a>
+<script>addEventListener('load', () => setTimeout(() => { location.href = document.querySelector('.appli').href; }, 50));</script>
+</body>
+</html>
