@@ -810,8 +810,8 @@
   </header>
   <div id="contenu"><div class="tirer" id="tirer"><span>↻</span></div><main><div class="squelette" aria-label="Chargement"><div style="border-radius:99px;padding:14px 60px"><i style="height:20px;margin:0 auto;width:60%"></i></div><div><i style="height:62px;border-radius:16px"></i><i style="height:14px;width:40%;margin:22px 0 14px"></i><i style="height:44px;margin-bottom:12px"></i><i style="height:44px;margin-bottom:12px"></i><i style="height:44px"></i></div></div></main></div>
   <nav class="onglets">
-    <button data-k="liste" onclick="changerOnglet('accueil', 'liste')"><svg class="i" aria-hidden="true"><use href="#i-house"/></svg><span>Accueil</span></button>
     <button data-k="patrimoine" onclick="changerOnglet('patrimoine')"><svg class="i" aria-hidden="true"><use href="#i-trend-up"/></svg><span>Patrimoine</span></button>
+    <button data-k="liste" onclick="changerOnglet('accueil', 'liste')"><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg><span>Mon budget</span></button>
     <button data-k="recurrentes" onclick="changerOnglet('outils', 'recurrentes')"><svg class="i" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Récurrentes</span></button>
     <button data-k="dettes" onclick="changerOnglet('dettes')"><svg class="i" aria-hidden="true"><use href="#i-arrows-left-right"/></svg><span>On me doit</span></button>
     <button class="fab" id="fab" onclick="boutonPlus()" aria-label="Ajouter"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span class="ordi">Ajouter</span></button>
@@ -821,7 +821,7 @@
 </div>
 
 <script>
-const VERSION = '12.2';
+const VERSION = '12.3';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzP0PXh-9t9QfsseToTLVq4Nw1JDYRSItEWGmHU3IRk4haS4HcFX2LiVjPPwnIasrgp/exec';
 const LIEN_SHEET = 'https://docs.google.com/spreadsheets/d/1OZA6Ty-VqAaoQlvNu6wRHfCcJcsi0Ua_NQL7AfjapjE/edit';
 const LIEN_DASHBOARD = 'https://docs.google.com/spreadsheets/d/1AV9I-i_44aQIvbNRXQH6x5_1JnL_lysGTtqPDEt64uE/edit';
@@ -973,7 +973,7 @@ function commerce(note) {
 /* ---------- État ---------- */
 let depenses = [], categories = [], recurrentes = [], dettes = [];
 let etatDashboard = null; // résultat de la dernière synchro avec le Dashboard (ressources, CA, dépenses du mois)
-let onglet = 'accueil';
+let onglet = 'patrimoine'; // premier écran à l'ouverture
 const sousOnglets = { accueil: 'liste', outils: 'recurrentes', patrimoine: 'patrimoine' };
 let patrimoine = null, libelles = {}; // courbe Finary (onglet Patrimoine du Sheet) ; libellés d'origine de la banque
 let moisSel = cleMois(new Date());
@@ -1376,6 +1376,7 @@ function recevoir(t, depuisCache) {
   else { majA = new Date(); synchro = false; sauverCache(); finirTirer(); finAttente(); }
   charge = true;
   if (!feuilleOuverte()) render();
+  if (!depuisCache && onglet === 'patrimoine') rafraichirSoldes(7); // à l'ouverture : seulement si la synchro des 6 h a raté (quota de la banque)
 }
 
 function sauverCache() {
@@ -1723,7 +1724,7 @@ function appliquerRemboursement(idRecu, idDep) {
 
 /* ===== PATRIMOINE (courbe Finary, recopiée dans l'onglet « Patrimoine » du Sheet) ===== */
 const PERIODES_PATRI = [['1J', 1], ['7J', 7], ['1M', 30], ['3M', 91], ['6M', 182], ['YTD', 0], ['1A', 365], ['TOUT', -1]];
-let periodePatri = 'TOUT';
+let periodePatri = '6M';
 const jourPatri = t => { const [a, m, j] = t.split('-').map(Number); return new Date(a, m - 1, j, 12); };
 function pointsPatri() {
   const tous = ((patrimoine && patrimoine.courbe) || []).map(([d, v]) => ({ t: jourPatri(d).getTime(), v }));
@@ -1821,9 +1822,9 @@ const majPatri = t => { const d = new Date(t), h = d.toLocaleTimeString('fr-FR',
   return (versTexteDate(d).slice(0, 10) === versTexteDate(new Date()).slice(0, 10) ? 'aujourd\'hui' : 'le ' + dateCourte(d)) + ' à ' + h; };
 // À l'ouverture de l'onglet : relit la banque si le solde a plus de 3 h (une seule tentative par ouverture de l'appli et par tranche de 3 h)
 let essaiSoldes = 0;
-function rafraichirSoldes() {
+function rafraichirSoldes(heures = 3) {
   const lu = patrimoine && patrimoine.banque ? new Date(patrimoine.banque.maj).getTime() : 0;
-  if (!patrimoine || Date.now() - Math.max(lu, essaiSoldes) < 3 * 36e5) return;
+  if (!patrimoine || Date.now() - Math.max(lu, essaiSoldes) < heures * 36e5) return;
   essaiSoldes = Date.now();
   appel('majSoldes').then(r => { if (!r) return; patrimoine = r; sauverCache(); if (onglet === 'patrimoine' && !feuilleOuverte()) render(); }).catch(() => { /* les derniers chiffres restent affichés */ });
 }
