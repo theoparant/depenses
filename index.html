@@ -692,6 +692,39 @@
   .duo .positif, .duo .negatif { color: inherit; }
   .feuille { box-shadow: 0 0 0 1px var(--line); }
   .jauge-mois i { min-width: 6px; }
+
+  /* ===== v12 : un seul système (voir DESIGN.md) =====
+     Citron = l'action principale et la donnée du moment. Vert / rouge = argent gagné / perdu. Surface grise = ça se touche. */
+  :root { --r-s: 8px; --r-m: 16px; --r-l: 24px; --doux: color-mix(in srgb, var(--citron) 16%, transparent); --courbe: #8a9400; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e0e0d; --card: #0e0e0d; --card2: #1c1b1a; --line: #2b2927; --courbe: var(--citron); } }
+  .onglets { align-items: center; gap: 0; }
+  .onglets button { height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; }
+  .onglets button span { font-size: 11px; line-height: 1.2; white-space: nowrap; }
+  .onglets button .i { width: 24px; height: 24px; }
+  .onglets button.actif::after { content: none; }
+  .onglets .fab { width: 52px; padding: 0; margin: 0 4px 0 8px; border-radius: var(--r-m); } .onglets .fab .i { width: 24px; height: 24px; }
+  /* Cartes qui se touchent : même rayon, même fond, même taille de texte partout */
+  .heros .blocs button, .trio > *, .duo > div, .bilan3 div, .a-verifier, .abo-feuille, .carte-retro { border-radius: var(--r-m); }
+  .heros .blocs button, .heros .trio button, .trio div, .bilan3 div { background: var(--card2); padding: 14px; }
+  .heros .blocs .dep, .duo > div:first-child:has(.positif) { background: var(--card2); color: var(--txt); }
+  .heros .blocs .dep span, .duo > div:first-child:has(.positif) .lbl { color: var(--mut); }
+  .blocs span, .trio span, .bilan3 span, .duo .lbl { font-size: 13px; }
+  .blocs b, .duo b { font-size: 22px; } .heros .blocs button { flex: 1 1 0 !important; }
+  .blocs button, .trio button { transition: transform .12s; } .blocs button:active, .trio button:active { transform: scale(.97); }
+  .trio.pv { grid-template-columns: repeat(3, 1fr); gap: 8px; } .heros .trio.pv button { padding: 14px 11px; min-width: 0; }
+  .trio.pv b { display: block; margin: 2px 0; font-size: min(19px, 4.8vw); } .trio.pv .gain, .trio.pv .perte { background: none; }
+  .solde b { font-size: min(64px, 16.5vw); } .abo-tete { display: flex; flex-direction: column-reverse; } .abo-tete span { font-size: 15px; color: var(--mut); } .abo-tete b { font-size: min(64px, 16.5vw); line-height: 1.08; letter-spacing: -.045em; }
+  /* Argent reçu : vert, sans surligneur */
+  .mt.positif, .duo b.positif { background: none; color: var(--gain); padding: 0; } .avatar.plus { background: color-mix(in srgb, var(--gain) 16%, transparent); color: var(--gain); }
+  /* Actions secondaires : neutres, pour que le + reste le seul bouton citron */
+  .tx .ajout, .tx.a-venir.rev .ajout, .pop-avenir em { background: var(--card2); color: var(--txt); } .tx .ajout { border-radius: var(--r-s); padding: 7px 11px; }
+  /* Courbe : trait franc, fond léger */
+  .patri .aire { fill: var(--doux); } .patri .trace { stroke: var(--courbe); stroke-width: 2; }
+  .patri-per { background: var(--card2); border-radius: 12px; padding: 3px; gap: 0; } .patri-per button { height: 36px; font-size: 13px; border-radius: 9px; }
+  .feuille { border-radius: var(--r-l) var(--r-l) 0 0; background: var(--bg); } .feuille.pop { border-radius: var(--r-l); }
+  @media (prefers-color-scheme: dark) { .feuille { --bg: #1c1b1a; --card: #1c1b1a; --card2: #2b2927; --line: #3a3734; } }
+  .mt > span.gain { color: var(--gain); } .mt > span.perte, .pop-total b.perte { color: var(--perte); } .pop-total b.gain { color: var(--gain); }
+  .btn, .segments { border-radius: 12px; } .segments button { border-radius: 9px; }
 </style>
 </head>
 <body>
@@ -707,19 +740,18 @@
   </header>
   <div id="contenu"><div class="tirer" id="tirer"><span>↻</span></div><main><div class="squelette" aria-label="Chargement"><div style="border-radius:99px;padding:14px 60px"><i style="height:20px;margin:0 auto;width:60%"></i></div><div><i style="height:62px;border-radius:16px"></i><i style="height:14px;width:40%;margin:22px 0 14px"></i><i style="height:44px;margin-bottom:12px"></i><i style="height:44px;margin-bottom:12px"></i><i style="height:44px"></i></div></div></main></div>
   <nav class="onglets">
-    <button data-k="liste" onclick="changerOnglet('accueil', 'liste')" aria-label="Accueil"><svg class="i" aria-hidden="true"><use href="#i-house"/></svg></button>
-    <button data-k="apercu" onclick="changerOnglet('accueil', 'apercu')" aria-label="Bilan du mois"><svg class="i" aria-hidden="true"><use href="#i-chart-bar"/></svg></button>
-    <button data-k="dettes" onclick="changerOnglet('dettes')" aria-label="À recevoir et à payer"><svg class="i" aria-hidden="true"><use href="#i-arrows-left-right"/></svg></button>
-    <button data-k="recurrentes" onclick="changerOnglet('outils', 'recurrentes')" aria-label="Calendrier des prélèvements"><svg class="i" aria-hidden="true"><use href="#i-calendar-blank"/></svg></button>
-    <button data-k="patrimoine" onclick="changerOnglet('patrimoine')" aria-label="Patrimoine"><svg class="i" aria-hidden="true"><use href="#i-trend-up"/></svg></button>
-    <button class="fab" id="fab" onclick="boutonPlus()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter</button>
+    <button data-k="liste" onclick="changerOnglet('accueil', 'liste')"><svg class="i" aria-hidden="true"><use href="#i-house"/></svg><span>Accueil</span></button>
+    <button data-k="patrimoine" onclick="changerOnglet('patrimoine')"><svg class="i" aria-hidden="true"><use href="#i-trend-up"/></svg><span>Patrimoine</span></button>
+    <button data-k="recurrentes" onclick="changerOnglet('outils', 'recurrentes')"><svg class="i" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Récurrentes</span></button>
+    <button data-k="dettes" onclick="changerOnglet('dettes')"><svg class="i" aria-hidden="true"><use href="#i-arrows-left-right"/></svg><span>On me doit</span></button>
+    <button class="fab" id="fab" onclick="boutonPlus()" aria-label="Ajouter"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
   </nav>
   <div id="couche"><div class="voile" onclick="fermerFeuille()"></div><div class="feuille" id="feuille"></div></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <script>
-const VERSION = '11.3';
+const VERSION = '12.0';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzP0PXh-9t9QfsseToTLVq4Nw1JDYRSItEWGmHU3IRk4haS4HcFX2LiVjPPwnIasrgp/exec';
 const LIEN_SHEET = 'https://docs.google.com/spreadsheets/d/1OZA6Ty-VqAaoQlvNu6wRHfCcJcsi0Ua_NQL7AfjapjE/edit';
 const LIEN_DASHBOARD = 'https://docs.google.com/spreadsheets/d/1AV9I-i_44aQIvbNRXQH6x5_1JnL_lysGTtqPDEt64uE/edit';
@@ -967,6 +999,8 @@ function appelUneFois(action, ...args) {
       if (j.ok) return j.resultat;
       // Script pas encore redéployé : il ne connaît pas getRapide → on revient à getTout
       if (action === 'getRapide' && /Accès refusé/.test(j.message)) { actionCharger = 'getTout'; return appelUneFois('getTout'); }
+      // 11.4 : script pas encore à jour → pas de recherche de magasins, mais surtout pas l'écran du code
+      if (/^(magasinsSansNom|nommerMagasins)$/.test(action)) throw new Error(j.message);
       if (/Accès refusé/.test(j.message)) afficherConnexion('Code refusé, vérifie-le.');
       throw new Error(j.message.replace(/^❌\s*/, ''));
     });
@@ -1024,10 +1058,12 @@ function charger() {
       ecrireTampon(t.tampon);
       majA = new Date(); finAttente(); finirTirer();
       if (synchro) { synchro = false; if (!feuilleOuverte()) render(); }
+      chercherMagasins();
       return synchroDashEnFond();
     }
     recevoir(t);
     ecrireTampon(t.tampon);
+    chercherMagasins();
     synchroDashEnFond();
   }).catch(err => {
     finAttente();
@@ -1039,6 +1075,98 @@ function charger() {
     else if (estErreurReseau(err) || estErreurVerrou(err)) return; // réseau coupé ou serveur occupé : les données locales restent affichées, sans message
     else toast('⚠️ Synchro impossible : ' + err.message);
   });
+}
+
+/* ---------- Vrais noms des magasins (11.4) ---------- */
+// La banque donne parfois le nom de la société (« FAX ») au lieu de l'enseigne (« Fenyx »). À l'ouverture, l'appli cherche
+// dans le registre officiel des entreprises (qui refuse les appels du script Google). Au moindre doute : on garde le nom de la banque.
+// <magasins>
+const MOTS_ABREGES = { st: 'saint', ste: 'sainte', libr: 'librairie', phie: 'pharmacie', pharm: 'pharmacie', pharmac: 'pharmacie', boul: 'boulangerie', brass: 'brasserie', rest: 'restaurant', resto: 'restaurant' };
+const VILLES_BANQUE = ['vannes', 'vn', 'rennes', 'auray', 'lorient', 'sene', 'ploeren', 'theix', 'nantes', 'paris', 'fr'];
+// Activités où l'on paie en magasin : écarte les sociétés de gestion, SCI…
+const APE_MAGASIN = /^(10\.[17]|45|47|49\.3|52\.21|55|56|59\.14|75|77|79|85\.5|86|90|91|93|95|96)/;
+const APE_CATEGORIES = [[/^(56\.1|10\.7|47\.24)/, 'Bouffe / Goûter / Café'], [/^(56\.3|59\.14|90|91|93)/, 'Sorties & loisirs'], [/^(47\.11|47\.2[1-5]|47\.29)/, 'Courses'],
+  [/^47\.7[12]/, 'Vêtements'], [/^(47\.73|47\.75)/, 'Hygiène & pharmacie'], [/^86/, 'Santé'], [/^47\.30/, 'Essence'], [/^52\.21/, 'Parking'], [/^45/, 'Frais de voiture'],
+  [/^47\.5[2359]/, 'Maison & déco'], [/^(55|79)/, 'Voyage']];
+const motsMagasin = t => sansAccents(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).map(m => MOTS_ABREGES[m] || m);
+function motsLibelle(t) {
+  const m = motsMagasin(t).filter((x, i) => i === 0 || !/\d{2,}/.test(x));
+  while (m.length > 1 && VILLES_BANQUE.includes(m[m.length - 1])) m.pop();
+  return m;
+}
+const casseTitre = t => t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s\-'/.])\S/g, c => c.toUpperCase()) : t;
+const sansParentheses = t => String(t).replace(/\s*\(.*\)\s*$/, '').trim();
+// Fonction pure : résultats du registre → { nom, cat } ou null si rien de sûr
+function choisirMagasin(a, resultats) {
+  const colle = t => motsMagasin(sansParentheses(t)).join('');              // « AWEN B.P. » = « Awen Bp »
+  const c = a.replace(/ /g, ''), mots = a.split(' ').filter(x => x.length > 2);
+  const pareil = t => { const b = colle(t); return b === c || (a.length >= 12 && b.startsWith(c)); }; // libellé long souvent coupé par la banque
+  const ok = [];
+  resultats.forEach(e => {
+    const societe = [e.nom_complet, e.nom_raison_sociale].filter(Boolean).find(pareil);
+    const magasins = (e.matching_etablissements || []).filter(m => m.etat_administratif === 'A' && APE_MAGASIN.test(m.activite_principale || '')
+      && (societe || (m.liste_enseignes || []).some(pareil)));
+    if (!magasins.length) return;
+    const enseignes = magasins.flatMap(m => (m.liste_enseignes || []).map(n => ({ n, m })));
+    const proche = enseignes.find(x => pareil(x.n)) || enseignes.find(x => motsMagasin(x.n).some(y => mots.includes(y)));
+    const seule = !proche && magasins.length === 1 && enseignes.length === 1 ? enseignes[0] : null;
+    const x = proche || seule;
+    ok.push({ cle: colle(societe || x.n), ape: (x ? x.m : magasins[0]).activite_principale,
+      // Enseigne sans rapport avec le libellé : on ajoute la ville, pour que Théo puisse vérifier
+      nom: casseTitre(x ? x.n.trim() : sansParentheses(societe)) + (seule && seule.m.libelle_commune ? ` (${casseTitre(seule.m.libelle_commune)})` : '') });
+  });
+  if (!ok.length || ok.some(o => o.cle !== ok[0].cle || o.nom !== ok[0].nom)) return null; // plusieurs possibilités : on ne choisit pas au hasard
+  const cat = ok.every(o => o.ape.slice(0, 2) === ok[0].ape.slice(0, 2)) ? APE_CATEGORIES.find(([re]) => re.test(ok[0].ape)) : null;
+  return { nom: ok[0].nom, cat: cat ? cat[1] : '' };
+}
+// Le Morbihan d'abord, puis toute la France (sauf nom très court : trop d'homonymes)
+async function chercherMagasin(libelle) {
+  const a = motsLibelle(libelle).join(' ');
+  if (a.replace(/ /g, '').length < 3) return null;
+  for (const zone of a.length < 5 ? ['&departement=56'] : ['&departement=56', '']) {
+    const r = await fetch('https://recherche-entreprises.api.gouv.fr/search?per_page=25&etat_administratif=A' + zone + '&q=' + encodeURIComponent(a));
+    if (!r.ok) throw new Error('Registre : ' + r.status);
+    const t = choisirMagasin(a, (await r.json()).results || []);
+    if (t) return t;
+    await new Promise(f => setTimeout(f, 200));
+  }
+  return null;
+}
+// </magasins>
+const CLE_MAGASINS = MODE_DEMO ? 'depenses-demo-magasins' : 'depenses-magasins-vus';
+let magasinsEnCours = false;
+async function chercherMagasins() {
+  if (magasinsEnCours || fileAttente.length || ecrituresEnCours || (!MODE_DEMO && !navigator.onLine) || (MODE_DEMO && demoHorsLigne)) return;
+  let vus = [];
+  try { vus = JSON.parse(localStorage.getItem(CLE_MAGASINS) || '[]'); } catch (e) {}
+  const candidats = () => depenses.filter(r => r.s === 'Banque' && !estRevenu(r) && !vus.includes(r.id));
+  const ids = candidats().map(r => r.id);
+  if (!ids.length) return;                                                    // rien de nouveau : aucun appel
+  magasinsEnCours = true;
+  try {
+    const sansNom = await appelUneFois('magasinsSansNom');
+    const traites = ids.filter(id => !sansNom.some(x => x.id === id)), trouves = [];   // déjà bien nommés
+    for (const x of sansNom.filter(x => ids.includes(x.id)).slice(0, 15)) {
+      try { const t = await chercherMagasin(x.libelle); if (t && t.nom !== x.libelle) trouves.push({ id: x.id, ...t }); else traites.push(x.id); }
+      catch (e) { break; }                                                     // registre indisponible : on réessaiera à la prochaine ouverture
+    }
+    if (trouves.length) {
+      ecrituresEnCours++;
+      let faits;
+      try { faits = await appel('nommerMagasins', trouves); } finally { ecrituresEnCours--; derniereEcriture = Date.now(); }
+      trouves.forEach(t => traites.push(t.id));
+      let avant = '';
+      faits.forEach(t => { const r = depenses.find(r => r.id === t.id); if (!r) return;
+        avant = r.n; r.n = t.nom; if (t.cat) Object.assign(r, { c: t.cat, g: t.groupe, e: t.emoji }); });
+      if (faits.length) {
+        sauverCache();
+        if (feuilleOuverte()) redessinerVerif(); else render();
+        toast(faits.length > 1 ? `✅ ${faits.length} magasins retrouvés · À vérifier` : `✅ Magasin retrouvé · ${avant} → ${faits[0].nom}`, null, 3500);
+      }
+    }
+    try { localStorage.setItem(CLE_MAGASINS, JSON.stringify(vus.concat(traites).slice(-300))); } catch (e) {}
+  } catch (e) { /* script pas encore à jour, réseau coupé… : l'appli marche comme avant */ }
+  finally { magasinsEnCours = false; }
 }
 
 /* ---------- Retour haptique ---------- */
@@ -1238,7 +1366,7 @@ function render() {
   document.getElementById('segments').innerHTML = segs.map(([k, l]) =>
     `<button class="${sousOnglets[onglet] === k ? 'actif' : ''}" onclick="changerSousOnglet('${k}')">${l}</button>`).join('');
   document.getElementById('titre').innerHTML = rechercheActive ? '<b>Recherche</b>'
-    : onglet === 'dettes' ? '<b>À recevoir, à payer</b>' : onglet === 'patrimoine' ? '<b>Patrimoine</b>' : onglet === 'outils' ? `<b>${sousOnglets.outils === 'recurrentes' ? 'Prélèvements' : 'Réglages'}</b>` : titreMois();
+    : onglet === 'dettes' ? '<b>On me doit</b>' : onglet === 'patrimoine' ? '<b>Patrimoine</b>' : onglet === 'outils' ? `<b>${sousOnglets.outils === 'recurrentes' ? 'Récurrentes' : 'Réglages'}</b>` : titreMois();
   if (rechercheActive) return renderRecherche();
   let html;
   if (onglet === 'dettes') html = vueDettes();
@@ -1267,6 +1395,7 @@ function changerOnglet(o, sous) {
   catFiltre = null; jourFiltre = null; rechercheActive = false; moisAbo = cleMois(new Date()); jourAbo = null;
   animerEntree = true;
   render(); document.getElementById('contenu').scrollTop = 0;
+  if (o === 'patrimoine') rafraichirSoldes();
 }
 function changerSousOnglet(k) { sousOnglets[onglet] = k; moisAbo = cleMois(new Date()); jourAbo = null; animerEntree = true; render(); document.getElementById('contenu').scrollTop = 0; }
 
@@ -1516,7 +1645,7 @@ const PLACEMENTS = [[/bitcoin|\bbtc\b/, '#f7931a', 'currency-btc', 'Crypto'], [/
   [/s ?& ?p ?500/, '#c92a2a', '=S&P', 'Actions américaines'], [/emerg/, '#0b7285', 'globe-hemisphere-west', 'Pays émergents'], [/world|monde/, '#1c6dd0', 'globe-hemisphere-west', 'Monde entier'],
   [/europe|stoxx/, '#364fc7', '=EU', 'Europe'], [/fonds (en )?euro/, '#5f6b76', 'shield-check', 'Fonds euros']];
 const placementDe = r => { const n = sansAccents(r.n + ' ' + r.code); return PLACEMENTS.find(p => p[0].test(n)) || [0, '#7d7771', 'chart-line-up', '']; };
-const REPARTITION = [[/action|fonds &|start/, '#2f6fde', 'chart-line-up'], [/livret/, '#7c4ddb', 'piggy-bank'], [/crypto/, '#f7931a', 'currency-btc'], [/fonds euro/, '#0c8599', 'shield-check'], [/immo/, '#a1662f', 'house-line'], [/compte/, '#8a837c', 'credit-card']];
+const REPARTITION = [[/action|fonds &|start/, '#2f6fde', 'chart-line-up'], [/livret/, '#7c4ddb', 'piggy-bank'], [/crypto/, '#f7931a', 'currency-btc'], [/fonds euro/, '#0c8599', 'shield-check'], [/immo/, '#a1662f', 'house-line'], [/compte/, '#8a837c', 'credit-card'], [/virement/, '#a8a39e', 'arrows-left-right']];
 const repartDe = r => REPARTITION.find(p => p[0].test(sansAccents(r.n))) || [0, '#4c6480', 'coins'];
 const tuileP = (c, i, cl) => `<div class="ico teinte ${cl || ''}" style="--t:${c}">${i[0] === '=' ? esc(i.slice(1)) : icone(i)}</div>`;
 const sensPv = v => v > .5 ? 'gain' : v < -.5 ? 'perte' : '';
@@ -1526,9 +1655,24 @@ const pctPv = v => Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 
 function resumePv(l) {
   if (!l.length) return '';
   const g = l.filter(r => r.g > .5), q = l.filter(r => r.g < -.5), s = x => x.reduce((t, r) => t + r.g, 0), total = s(l), mise = l.reduce((t, r) => t + r.v, 0) - total;
-  return `<div class="trio pv"><div class="${sensPv(total)}"><span>${total < 0 ? 'Moins-value' : 'Plus-value'}</span><b>${montantPv(total)}</b>${mise > 0 ? `<span>${total < 0 ? '▼ −' : '▲ +'}${pctPv(total / mise * 100)}</span>` : ''}</div>
-    <div><span>En gain</span><b class="${g.length ? 'gain' : ''}" style="background:none">${montantPv(s(g))}</b><span>${g.length} placement${g.length > 1 ? 's' : ''}</span></div>
-    <div><span>En perte</span><b class="${q.length ? 'perte' : ''}" style="background:none">${montantPv(s(q))}</b><span>${q.length} placement${q.length > 1 ? 's' : ''}</span></div></div>`;
+  const carte = (quoi, lib, v, sous, teinte) => `<button onclick="ouvrirDetailPv('${quoi}')"><span>${lib}</span><b class="${teinte}">${montantPv(v)}</b><span>${sous}</span></button>`;
+  const nb = x => `${x.length} placement${x.length > 1 ? 's' : ''}`;
+  return `<div class="trio pv">${carte('tout', total < 0 ? 'Moins-value' : 'Plus-value', total, mise > 0 ? `${total < 0 ? '−' : '+'}${pctPv(total / mise * 100)}` : nb(l), sensPv(total))}
+    ${carte('gain', 'En gain', s(g), nb(g), g.length ? 'gain' : '')}${carte('perte', 'En perte', s(q), nb(q), q.length ? 'perte' : '')}</div>`;
+}
+/* Détail d'une des trois cartes : même petite carte que Revenus / Dépenses */
+function ouvrirDetailPv(quoi) { haptique(); ouvrirFeuille({ type: 'detailPv', quoi }); }
+function feuilleDetailPv(f) {
+  const tous = ((patrimoine && patrimoine.lignes) || []).slice();
+  const l = tous.filter(r => f.quoi === 'gain' ? r.g > .5 : f.quoi === 'perte' ? r.g < -.5 : true).sort((a, b) => f.quoi === 'perte' ? a.g - b.g : b.g - a.g);
+  const total = l.reduce((t, r) => t + r.g, 0), valeur = l.reduce((t, r) => t + r.v, 0);
+  const titre = f.quoi === 'gain' ? 'En gain' : f.quoi === 'perte' ? 'En perte' : total < 0 ? 'Moins-value' : 'Plus-value';
+  return `<div class="pop-tete"><b>${titre}</b><button onclick="fermerFeuille()" aria-label="Fermer">${IC.croix}</button></div>
+    <div class="pop-corps">${l.length ? l.map(r => `<div class="ligne placement">${tuileP(placementDe(r)[1], placementDe(r)[2], 'plein')}
+      <div class="info"><div class="nom">${esc(r.n)}</div><div class="sous">${eur0(r.v - r.g)} investis → ${eur0(r.v)}</div></div>
+      <div class="mt"><span class="${sensPv(r.g)}">${montantPv(r.g)}</span><small>${sensPv(r.g) ? (r.g > 0 ? '+' : '−') + pctPv(r.p) : 'stable'}</small></div></div>`).join('') : '<div class="vide" style="padding:14px 0">Aucun placement ici</div>'}</div>
+    ${l.length ? `<div class="pop-sous-total"><span>Investi</span><b>${eur0(valeur - total)}</b></div><div class="pop-sous-total"><span>Valeur aujourd'hui</span><b>${eur0(valeur)}</b></div>
+    <div class="pop-total"><span>=</span><b class="${sensPv(total)}">${montantPv(total)}</b></div>` : ''}`;
 }
 function vuePatrimoine() {
   const p = pointsPatri();
@@ -1560,13 +1704,21 @@ function vuePatrimoine() {
         <div class="mt">${eur0(r.v)}<small class="${sensPv(r.g)}">${sensPv(r.g) ? `${r.g > 0 ? '▲' : '▼'} ${montantPv(r.g)} · ${pctPv(r.p)}` : 'stable'}</small></div></div>`).join('')}
       ${reste > 1 ? `<div class="ligne"><div class="info"><div class="nom">Le reste</div><div class="sous">Livrets, comptes et autres</div></div><div class="mt">${eur0(reste)}</div></div>` : ''}</section>` : ''}
     ${patrimoine.erreur ? `<div class="aide">⚠️ Finary n'a pas répondu : ${esc(patrimoine.erreur)}. Ce sont les derniers chiffres connus.</div>` : ''}
-    <button class="btn" style="background:var(--card2)" onclick="actualiserPatri(this)">Actualiser depuis Finary</button>
-    ${patrimoine.maj ? `<div class="aide" style="text-align:center;margin-left:0;padding-left:0">Finary lu ${majPatri(patrimoine.maj)}, puis chaque matin</div>` : ''}`;
+    <button class="btn" style="background:var(--card2)" onclick="actualiserPatri(this)">Actualiser</button>
+    ${patrimoine.maj ? `<div class="aide" style="text-align:center;margin-left:0;padding-left:0">${patrimoine.banque ? `Compte courant lu chez Bourso ${majPatri(patrimoine.banque.maj)}<br>` : ''}Placements lus chez Finary ${majPatri(patrimoine.maj)}</div>` : ''}`;
 }
 const majPatri = t => { const d = new Date(t), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
   return (versTexteDate(d).slice(0, 10) === versTexteDate(new Date()).slice(0, 10) ? 'aujourd\'hui' : 'le ' + dateCourte(d)) + ' à ' + h; };
+// À l'ouverture de l'onglet : relit la banque si le solde a plus de 3 h (une seule tentative par ouverture de l'appli et par tranche de 3 h)
+let essaiSoldes = 0;
+function rafraichirSoldes() {
+  const lu = patrimoine && patrimoine.banque ? new Date(patrimoine.banque.maj).getTime() : 0;
+  if (!patrimoine || Date.now() - Math.max(lu, essaiSoldes) < 3 * 36e5) return;
+  essaiSoldes = Date.now();
+  appel('majSoldes').then(r => { if (!r) return; patrimoine = r; sauverCache(); if (onglet === 'patrimoine' && !feuilleOuverte()) render(); }).catch(() => { /* les derniers chiffres restent affichés */ });
+}
 function actualiserPatri(b) {
-  b.disabled = true; b.textContent = 'Lecture de Finary…';
+  b.disabled = true; b.textContent = 'Lecture de la banque et de Finary…';
   appel('majPatrimoine').then(r => { if (r) patrimoine = r; sauverCache(); toast('✅ Patrimoine à jour'); })
     .catch(e => toast('⚠️ ' + (e.message || 'Finary ne répond pas')))
     .finally(() => { if (!feuilleOuverte()) render(); });
@@ -2528,10 +2680,10 @@ function fermerFeuille() {
 function dessinerFeuille() {
   const f = feuilleEtat;
   const vues = { depense: feuilleDepense, recurrente: feuilleRecurrente, categorie: feuilleCategorie, groupe: feuilleGroupe,
-    dette: feuilleDette, confirmer: feuilleConfirmer, verifier: feuilleVerifier, rembourse: feuilleRembourse, choixCat: feuilleChoixCat, retro: feuilleRetro, detailBilan: feuilleDetailBilan };
+    dette: feuilleDette, confirmer: feuilleConfirmer, verifier: feuilleVerifier, rembourse: feuilleRembourse, choixCat: feuilleChoixCat, retro: feuilleRetro, detailBilan: feuilleDetailBilan, detailPv: feuilleDetailPv };
   const el = document.getElementById('feuille');
   el.classList.toggle('pleine', f.type === 'choixCat' || f.type === 'depense' || f.type === 'retro' || f.type === 'verifier' || f.type === 'rembourse');
-  el.classList.toggle('pop', f.type === 'detailBilan');
+  el.classList.toggle('pop', f.type === 'detailBilan' || f.type === 'detailPv');
   el.innerHTML = iconer(vues[f.type](f));
   ajusterLargeurMontant();
 }
@@ -3148,7 +3300,7 @@ const DEMO = (function () {
   for (let k = 0; k < 6; k++) { rev(k, 5, 818.67, 'CAF', 'AAH'); if (k) rev(k, 10, 272.3, 'Ameli', 'Indemnités journalières'); if (k > 2) rev(k, 3, 1800, 'CA net', ''); }
   rev(0, 8, 171, 'CAF', 'APL'); rev(1, 15, 2700, 'Autres', 'Vente 207'); rev(2, 7, 150, 'Autres', 'Don Mami'); rev(3, 31, 855.81, 'Ameli', 'Bon de transport');
   deps.push({ id: 'd' + (n++), d: versTexteDate(new Date(now.getFullYear(), now.getMonth(), Math.min(now.getDate() + 3, 28), 12)), m: 9.99, c: 'Forfait mobile', n: 'Sosh', s: 'Appli', g: 'Dépenses contraintes', e: '📱', t: '', qui: '', du: 0, remb: false });
-  [['Carte Sumup *Le Petit Bar', 23.4, 'Bars / Soirées', 'Petit Bar', 0], ["McDonald's", 11.9, 'Bouffe / Goûter / Café', "McDonald's", 1], ['Amazon Payments', 34.99, 'Dépenses diverses', 'Amazon', 1]]
+  [['Carte Sumup *Le Petit Bar', 23.4, 'Bars / Soirées', 'Petit Bar', 0], ["McDonald's", 11.9, 'Bouffe / Goûter / Café', "McDonald's", 1], ['Amazon Payments', 34.99, 'Dépenses diverses', 'Amazon', 1], ['FAX', 61.8, 'Dépenses diverses', 'Fax', 1]]
     .forEach(([, m, c0, note, j]) => { const c = cats.some(x => x.nom === c0) ? c0 : depensables[0];
       deps.push({ id: 'd' + (n++), d: versTexteDate(new Date(now.getFullYear(), now.getMonth(), Math.max(1, now.getDate() - j), 12)),
         m, c, n: note, s: 'Banque', g: grp(c), e: emo(c), t: '', qui: '', du: 0, remb: false }); });
@@ -3169,6 +3321,7 @@ const DEMO = (function () {
   return {
     getTout: () => JSON.parse(JSON.stringify({ depenses: deps, categories: cats, recurrentes: recs, dettes: dets, dashboard: { ok: true }, patrimoine: patri })),
     majPatrimoine: () => JSON.parse(JSON.stringify(patri)),
+    majSoldes: () => JSON.parse(JSON.stringify({ ...patri, banque: { maj: new Date().toISOString(), erreur: '' } })),
     getRapide: () => JSON.parse(JSON.stringify({ depenses: deps, categories: cats, recurrentes: recs, dettes: dets, patrimoine: patri })),
     enregistrerDepense: x => {
       const extra = { t: x.etiquette || '', qui: x.qui || '', du: x.du || 0, remb: !!x.rembourse, compte: !!x.compte && new Date(x.date) > new Date() };
@@ -3184,6 +3337,9 @@ const DEMO = (function () {
     },
     supprimerDepense: id => { deps = deps.filter(r => r.id !== id); },
     marquerRembourse: (id, oui) => { deps.find(r => r.id === id).remb = oui; },
+    magasinsSansNom: () => deps.filter(r => r.s === 'Banque' && r.n === 'Fax').map(r => ({ id: r.id, libelle: 'Fax' })),
+    nommerMagasins: l => l.map(x => { const r = deps.find(r => r.id === x.id), c = cats.some(k => k.nom === x.cat) ? x.cat : ''; r.n = x.nom; if (c) Object.assign(r, { c, g: grp(c), e: emo(c) });
+      return { id: r.id, nom: r.n, cat: c, groupe: c ? grp(c) : '', emoji: c ? emo(c) : '' }; }),
     validerDepenses: ids => { deps.forEach(r => { if (ids.includes(r.id) && r.s === 'Banque') r.s = 'Banque ✓'; }); return ids.length; },
     enregistrerCategorie: x => {
       if (x.ancienNom) {
