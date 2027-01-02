@@ -1,6 +1,6 @@
 // Service worker : l'appli s'ouvre tout de suite (et même hors ligne) depuis le cache,
 // puis se met à jour en arrière-plan pour la prochaine ouverture.
-const CACHE = 'depenses-v12.0';
+const CACHE = 'depenses-v12.1';
 const FICHIERS = ['./', 'index.html', 'ouvrir.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

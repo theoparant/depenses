@@ -725,6 +725,46 @@
   @media (prefers-color-scheme: dark) { .feuille { --bg: #1c1b1a; --card: #1c1b1a; --card2: #2b2927; --line: #3a3734; } }
   .mt > span.gain { color: var(--gain); } .mt > span.perte, .pop-total b.perte { color: var(--perte); } .pop-total b.gain { color: var(--gain); }
   .btn, .segments { border-radius: 12px; } .segments button { border-radius: 9px; }
+
+  /* ===== Colonnes : invisibles sur téléphone, actives sur ordi ===== */
+  .cols, .cg, .cd { display: contents; }
+  .cg:not(:has(.a-verifier)) + .cd > .card:first-child:has(.jour, .tx, .vide) { margin-top: 0; }
+  .ordi { display: none; }
+
+  /* ===== Ordi (1000 px et plus) ===== */
+  @media (min-width: 1000px) {
+    #appli { display: grid; grid-template: auto minmax(0, 1fr) / 232px minmax(0, 1fr); }
+    .tete { grid-area: 1 / 2; padding: 20px 40px 8px; } .tete-haut, main, .segments-tete { max-width: 1080px; } .tete-titre { font-size: 22px; }
+    #contenu { grid-area: 2 / 2; } main { max-width: 1160px; padding: 8px 40px 56px; }
+    #appli:has(.connexion) { grid-template-columns: 0 minmax(0, 1fr); }
+    /* Menu à gauche */
+    .onglets { grid-area: 1 / 1 / 3 / 2; position: static; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; padding: 24px 14px; border: 0; border-right: 1px solid var(--line); background: var(--bg); }
+    .onglets::before { content: 'myBuddy'; order: -2; font-size: 20px; letter-spacing: -.02em; padding: 0 12px 18px; }
+    .onglets button { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; }
+    .onglets button span { font-size: 15px; } .onglets button.actif { background: var(--card2); }
+    .onglets .fab { order: -1; width: auto; margin: 0 0 14px; justify-content: center; gap: 8px; border-radius: 12px; } .onglets .fab .i { width: 20px; height: 20px; } .onglets .fab .ordi { display: block; }
+    /* Deux colonnes */
+    .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; align-items: start; }
+    .cols.resume { grid-template-columns: 380px minmax(0, 1fr); } .cols.large { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    .cg, .cd { display: block; min-width: 0; } .resume > .cg { position: sticky; top: 0; }
+    .cd > .card:first-child, .cd > .abo-titre:first-child { margin-top: 14px; } .cd > .card > .jour:first-child { margin-top: 0; }
+    .cols.bas .card { margin-top: 20px; }
+    .solde b, .abo-tete b { font-size: 56px; } .patri { height: 320px; }
+    .card.deux { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; } .card.deux h2 { grid-column: 1 / -1; }
+    main > .btn { display: block; width: 260px; margin: 28px auto 0; }
+    main:not(:has(.cols)) > :not(.connexion) { max-width: 680px; margin-left: 0; margin-right: 0; }
+    /* Fenêtres au centre plutôt que feuilles qui montent du bas */
+    .feuille, .feuille.pop { left: 50%; right: auto; top: 50%; bottom: auto; width: 480px; max-height: 86%; border-radius: var(--r-l); padding: 20px 24px 24px; opacity: 0;
+      transform: translate(-50%, -48%); transition: transform .18s ease-out, opacity .18s; }
+    .feuille.pop { width: 600px; } .feuille.pleine { height: min(740px, 94%); max-height: 94%; padding-bottom: 20px; }
+    #filtres { flex-wrap: wrap; margin-left: 0; margin-right: 0; padding: 4px 0 2px; }
+    #couche.visible .feuille, #couche.visible .feuille.pop { transform: translate(-50%, -50%); opacity: 1; }
+  }
+  @media (min-width: 1000px) and (hover: hover) {
+    .onglets button:not(.fab):hover, .verre:hover, .tete-titre button:hover:not(:disabled) { background: var(--card2); color: var(--txt); }
+    .blocs button:hover, .trio button:hover, .a-verifier:hover, .puce:hover, .btn:not(.principal):hover, .tx .ajout:hover, .patri-per button:not(.sel):hover { background: color-mix(in srgb, var(--txt) 9%, var(--card2)); }
+    .fab:hover, .btn.principal:hover { filter: brightness(.94); }
+  }
 </style>
 </head>
 <body>
@@ -744,14 +784,14 @@
     <button data-k="patrimoine" onclick="changerOnglet('patrimoine')"><svg class="i" aria-hidden="true"><use href="#i-trend-up"/></svg><span>Patrimoine</span></button>
     <button data-k="recurrentes" onclick="changerOnglet('outils', 'recurrentes')"><svg class="i" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Récurrentes</span></button>
     <button data-k="dettes" onclick="changerOnglet('dettes')"><svg class="i" aria-hidden="true"><use href="#i-arrows-left-right"/></svg><span>On me doit</span></button>
-    <button class="fab" id="fab" onclick="boutonPlus()" aria-label="Ajouter"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <button class="fab" id="fab" onclick="boutonPlus()" aria-label="Ajouter"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span class="ordi">Ajouter</span></button>
   </nav>
   <div id="couche"><div class="voile" onclick="fermerFeuille()"></div><div class="feuille" id="feuille"></div></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <script>
-const VERSION = '12.0';
+const VERSION = '12.1';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzP0PXh-9t9QfsseToTLVq4Nw1JDYRSItEWGmHU3IRk4haS4HcFX2LiVjPPwnIasrgp/exec';
 const LIEN_SHEET = 'https://docs.google.com/spreadsheets/d/1OZA6Ty-VqAaoQlvNu6wRHfCcJcsi0Ua_NQL7AfjapjE/edit';
 const LIEN_DASHBOARD = 'https://docs.google.com/spreadsheets/d/1AV9I-i_44aQIvbNRXQH6x5_1JnL_lysGTtqPDEt64uE/edit';
@@ -1542,16 +1582,16 @@ function vueListe() {
   const prevues = !catFiltre && !jourFiltre ? prevuesDuMois(moisSel) : [];
   const libFiltre = jourFiltre ? new Date(dateDeCle(moisSel).getFullYear(), dateDeCle(moisSel).getMonth(), jourFiltre)
     .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : catFiltre;
-  return `
+  return `<div class="cols resume"><div class="cg">
     ${bilan3(tout, estMoisActuel || futur ? aPayerDuMois(moisSel) : 0, estMoisActuel || futur ? revenusAttendus(moisSel) : 0)}
-    ${carteAVerifier()}
+    ${carteAVerifier()}</div><div class="cd">
     <section class="card">
       ${libFiltre ? `<div class="filtre-actif"><b style="text-transform:capitalize">${esc(libFiltre)}</b>
         <button class="puce" onclick="catFiltre=null;jourFiltre=null;render()">Tout voir</button></div>` : ''}
       ${lignesAVenir(aVenir, prevues, futur)}
       ${liste.length ? listeParJour(liste) : (aVenir.length || prevues.length ? '' : `<div class="vide">${futur ? 'Rien de prévu ce mois-là.' : 'Aucune transaction ce mois-ci.<br>Touche + pour en ajouter une.'}</div>`)}
     </section>
-    ${liste.length > 2 ? '<div class="maj" style="margin-bottom:8px">Glisse une ligne sur le côté pour la supprimer</div>' : ''}`;
+    ${liste.length > 2 ? '<div class="maj" style="margin-bottom:8px">Glisse une ligne sur le côté pour la supprimer</div>' : ''}</div></div>`;
 }
 
 /* ===== Opérations venues de la banque, à vérifier (le dimanche) ===== */
@@ -1661,6 +1701,7 @@ function resumePv(l) {
     ${carte('gain', 'En gain', s(g), nb(g), g.length ? 'gain' : '')}${carte('perte', 'En perte', s(q), nb(q), q.length ? 'perte' : '')}</div>`;
 }
 /* Détail d'une des trois cartes : même petite carte que Revenus / Dépenses */
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && feuilleOuverte()) fermerFeuille(); });
 function ouvrirDetailPv(quoi) { haptique(); ouvrirFeuille({ type: 'detailPv', quoi }); }
 function feuilleDetailPv(f) {
   const tous = ((patrimoine && patrimoine.lignes) || []).slice();
@@ -1688,18 +1729,18 @@ function vuePatrimoine() {
   const k = v => v >= 1000 || v === 0 ? (v / 1000).toLocaleString('fr-FR') + ' k' : v;
   const lib = t => new Date(t).toLocaleDateString('fr-FR', tout || periodePatri === '1A' ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }).replace('.', '');
   const signe = ecart < -0.5 ? '−' : '+', l = (patrimoine.lignes || []).slice().sort((a, b) => b.v - a.v), rep = (patrimoine.repart || []).slice().sort((a, b) => b.v - a.v), totalRep = rep.reduce((t, r) => t + r.v, 0) || 1, reste = rep.length ? 0 : fin.v - l.reduce((t, r) => t + r.v, 0);
-  return `<div class="heros"><div class="solde"><span id="patri-date">${dateCourte(new Date(fin.t))}</span><b id="patri-val" data-v="${fin.v}">${signe0(fin.v)}</b></div>
+  return `<div class="cols large"><div class="cg"><div class="heros"><div class="solde"><span id="patri-date">${dateCourte(new Date(fin.t))}</span><b id="patri-val" data-v="${fin.v}">${signe0(fin.v)}</b></div>
       <div class="patri-var"><b>${signe}${eur0(Math.abs(ecart))}</b><span>${signe}${Math.abs(pct).toFixed(1).replace('.', ',')} % ${tout ? 'depuis ' + nomMois(cleMois(new Date(p[0].t))) : periodePatri === 'YTD' ? 'depuis janvier' : 'sur la période'}</span></div>${resumePv(l)}</div>
     <div class="patri" id="courbe" data-p="${attr(p.map(q => [q.t, Math.round(q.v)]))}" data-bas="${bas}" data-haut="${haut}">
       ${grad.map(v => `<div class="g" style="bottom:${(v - bas) / (haut - bas) * 100}%"><span>${k(v)}</span></div>`).join('')}
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="aire" d="${ligne}L${W} ${H}L0 ${H}Z"/><path class="trace" d="${ligne}" vector-effect="non-scaling-stroke"/></svg>
       <i class="curseur" hidden></i></div>
     <div class="patri-axe"><span>${lib(p[0].t)}</span><span>${lib((p[0].t + fin.t) / 2)}</span><span>${lib(fin.t)}</span></div>
-    <div class="patri-per">${PERIODES_PATRI.map(([n]) => `<button class="${n === periodePatri ? 'sel' : ''}" onclick="periodePatri='${n}';haptique();render()">${n}</button>`).join('')}</div>
+    <div class="patri-per">${PERIODES_PATRI.map(([n]) => `<button class="${n === periodePatri ? 'sel' : ''}" onclick="periodePatri='${n}';haptique();render()">${n}</button>`).join('')}</div></div><div class="cd">
     ${rep.length ? `<section class="card"><h2>Répartition</h2><div class="rep-tout">${rep.map(r => `<i style="flex:${(r.v / totalRep).toFixed(4)};background:${repartDe(r)[1]}"></i>`).join('')}</div>${rep.map(r => `
       <div class="ligne rep">${tuileP(repartDe(r)[1], repartDe(r)[2])}<div class="info"><div class="nom">${esc(r.n)}</div><div class="rep-b"><i style="width:${Math.max(r.v / totalRep * 100, 1).toFixed(1)}%;background:${repartDe(r)[1]}"></i></div></div>
-        <div class="mt">${eur0(r.v)}<small>${r.v / totalRep < .01 ? 'moins de 1' : Math.round(r.v / totalRep * 100)} %</small></div></div>`).join('')}</section>` : ''}
-    ${l.length ? `<section class="card"><h2>Mes placements</h2>${l.map(r => `
+        <div class="mt">${eur0(r.v)}<small>${r.v / totalRep < .01 ? 'moins de 1' : Math.round(r.v / totalRep * 100)} %</small></div></div>`).join('')}</section>` : ''}</div></div>
+    ${l.length ? `<section class="card deux"><h2>Mes placements</h2>${l.map(r => `
       <div class="ligne placement">${tuileP(placementDe(r)[1], placementDe(r)[2], 'plein')}<div class="info"><div class="nom">${esc(r.n)}</div><div class="sous">${esc(placementDe(r)[3] || r.code)}</div></div>
         <div class="mt">${eur0(r.v)}<small class="${sensPv(r.g)}">${sensPv(r.g) ? `${r.g > 0 ? '▲' : '▼'} ${montantPv(r.g)} · ${pctPv(r.p)}` : 'stable'}</small></div></div>`).join('')}
       ${reste > 1 ? `<div class="ligne"><div class="info"><div class="nom">Le reste</div><div class="sous">Livrets, comptes et autres</div></div><div class="mt">${eur0(reste)}</div></div>` : ''}</section>` : ''}
@@ -1735,7 +1776,13 @@ function actualiserPatri(b) {
     document.getElementById('patri-val').textContent = eur0(q[1]); document.getElementById('patri-date').textContent = dateCourte(new Date(q[0]));
   };
   document.addEventListener('pointerdown', e => { actif = e.target.closest('#courbe'); if (actif) montrer(e); });
-  document.addEventListener('pointermove', e => { if (actif) montrer(e); });
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') { // à la souris, le simple survol suffit
+      const c = e.target.closest && e.target.closest('#courbe');
+      if (c) actif = c; else if (actif && !e.buttons) return fin();
+    }
+    if (actif) montrer(e);
+  });
   const fin = () => {
     if (!actif) return;
     const pts = JSON.parse(actif.dataset.p), q = pts[pts.length - 1]; actif.querySelector('.curseur').hidden = true; actif = null;
@@ -2168,19 +2215,19 @@ function vueDettes() {
   if (ongletPM === 'termines') return `${onglets}
     <section class="card">${regles.length ? regles.map(ligne).join('') : '<div class="vide" style="padding:10px 0">Rien de terminé pour l’instant</div>'}</section>
     <div class="maj" style="margin-bottom:6px">Touche ↩︎ Remettre pour la renvoyer dans « En cours » · glisse-la sur le côté pour la supprimer</div>`;
-  return `${onglets}
+  return `<div class="cols resume"><div class="cg">${onglets}
     <section class="card"><div class="duo">
       <div><span class="lbl">+ À recevoir</span><b class="positif">${eur(totalPlus)}</b></div>
       <div><span class="lbl">− À payer</span><b class="${jeDois.length ? 'negatif' : ''}">${eur(totalMoins)}</b></div>
     </div>
     <div class="entre" style="margin:12px 2px 0"><span class="lbl">Solde attendu</span>
       <b style="font-size:17px" class="${totalPlus - totalMoins >= 0 ? 'positif' : 'negatif'}">${totalPlus - totalMoins >= 0 ? '+' : '−'}${eur(Math.abs(totalPlus - totalMoins))}</b></div></section>
-    ${blocCashback()}
+    ${blocCashback()}</div><div class="cd">
     <section class="card"><h2>À recevoir</h2>
       ${onMeDoit.length ? onMeDoit.map(ligne).join('') : '<div class="vide" style="padding:10px 0">Rien en attente</div>'}</section>
     <section class="card"><h2>À payer</h2>
       ${jeDois.length ? jeDois.map(ligne).join('') : '<div class="vide" style="padding:10px 0">Rien à payer</div>'}</section>
-    <div class="maj" style="margin-bottom:6px">Touche + pour ajouter · glisse une ligne sur le côté quand c’est réglé : elle part dans « Terminés »</div>`;
+    <div class="maj" style="margin-bottom:6px">Touche + pour ajouter · glisse une ligne sur le côté quand c’est réglé : elle part dans « Terminés »</div></div></div>`;
 }
 // Glisser dans le +/- : en cours → Terminés (annulable) ; dans Terminés → suppression (annulable 5 s)
 function glisserPM(s) {
@@ -2329,17 +2376,17 @@ function vueCalendrierAbo() {
   const bloc = (titre, l, bouton) => l.length ? `<div class="abo-titre"><span>${titre}</span>${bouton || ''}</div><section class="card">${l.map(ligneAbo).join('')}</section>` : '';
   const choisis = jourAbo ? liste.filter(x => x.d.getDate() === jourAbo) : [];
   const anim = sensAbo ? 'tourne-' + sensAbo : ''; sensAbo = '';
-  return `
+  return `<div class="cols"><div class="cg">
     <div class="abo-tete"><b>${eur(passe ? total(payes) : total(reste))}</b>
       <span>${passe ? 'Payés en ' + nom : moisAbo === kAuj ? 'Reste à payer ce mois-ci' : 'À payer en ' + nom}</span></div>
     <div class="abo-page"><div class="abo-feuille ${anim}">
       <div class="abo-mois"><b>${majuscule(nom)} <i>${d0.getFullYear()}</i></b>
         <button onclick="changerMoisAbo(-1)" ${moisAbo <= decaler(kAuj, -12) ? 'disabled' : ''} aria-label="Mois précédent">${trait('<path d="M15 5l-7 7 7 7"/>')}</button>
         <button onclick="changerMoisAbo(1)" ${moisAbo >= moisMax() ? 'disabled' : ''} aria-label="Mois suivant">${trait('<path d="M9 5l7 7-7 7"/>')}</button></div>
-      <div class="abo-grille">${cases}</div></div></div>
+      <div class="abo-grille">${cases}</div></div></div></div><div class="cd">
     ${choisis.length ? bloc(`${jourAbo === 1 ? '1er' : jourAbo} ${nom}`, choisis, '<button onclick="choisirJourAbo(null)">Tout voir</button>')
       : bloc('Encore à payer', reste) + bloc('Déjà payé', payes)
-        + (liste.length ? '' : `<div class="vide">Aucun prélèvement en ${nom}.</div>`)}`;
+        + (liste.length ? '' : `<div class="vide">Aucun prélèvement en ${nom}.</div>`)}</div></div>`;
 }
 function choisirJourAbo(j) { jourAbo = j === jourAbo ? null : j; haptique(); render(); }
 function changerMoisAbo(n) {
@@ -2379,14 +2426,13 @@ function vueRecurrentes() {
         <div><b class="${rev - dep >= 0 ? 'positif' : 'negatif'}">${rev - dep < -0.5 ? '−' : ''}${eur0(Math.abs(rev - dep))}</b><span>Reste</span></div>
       </div>
     </section>
-    <section class="card">
+    <div class="cols bas"><div class="cg"><section class="card">
       <div class="lbl" style="margin-bottom:4px">Dépenses récurrentes</div>
       ${deps.length ? deps.map(ligne).join('') : '<div class="vide">Aucune dépense récurrente.<br>Touche + pour en ajouter une.</div>'}
-    </section>
-    <section class="card">
+    </section></div><div class="cd"><section class="card">
       <div class="lbl" style="margin-bottom:4px">Revenus récurrents</div>
       ${revs.length ? revs.map(ligne).join('') : '<div class="vide">Aucun revenu récurrent (IJ, AAH, APL…).<br>Touche + puis « Revenus ».</div>'}
-    </section>
+    </section></div></div>
     <div class="maj" style="margin-bottom:6px">Changer un montant ne modifie pas les mois déjà passés.</div>`;
 }
 function basculerRecurrente(ligne, actif) {
